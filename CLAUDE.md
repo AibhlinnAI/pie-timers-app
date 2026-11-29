@@ -18,7 +18,7 @@ memory, so it is the only way a fact learned in one session reaches the next.
   never suggest tracking it "so it survives", and if you find it untracked,
   that is not an oversight to fix.
 - **If you are in a clone and there is no board, that is expected.** It exists
-  only in Mal's Drive folder at `H:\My Drive\Professional\AibhlínnAI\repo\Pie
+  only in Mal's Drive folder at `H:\My Drive\Professional\Cerebro\AibhlínnAI\repo\Pie
   Timers` — **the repo moved under `repo\` on 24 September 2026**, so any
   older path you have seen is stale. Do not create a fresh one in a clone — a
   second board that nobody else reads is worse than none, because it looks
