@@ -46,8 +46,19 @@ Then, from the project folder:
 git init -b main
 ```
 
+Add the project by name, never with `git add .`: the folder sits inside a
+private Drive folder and can hold files that must never be published.
+
 ```bash
-git add . && git commit -m "Pie Timers: initial release"
+git add .github .gitignore ARCHITECTURE.md CLAUDE.md DEPLOY.md README.md android app brand identity supabase tools windows-screensaver
+```
+
+Then run `git status` and read the list of staged files. Unstage anything
+private (marketing images, notes, audits) with `git restore --staged <path>`
+before committing. `brand/` in particular can hold drafts.
+
+```bash
+git commit -m "Pie Timers: initial release"
 ```
 
 ```bash
@@ -1883,8 +1894,13 @@ sells needs the same gate, gated out rather than reworded.
 ## Redeploying
 
 ```bash
-git add . && git commit -m "What changed" && git push
+git add -u && git commit -m "What changed" && git push
 ```
+
+`git add -u` stages changes to files git already tracks, and nothing else.
+The repo folder sits inside a private Drive folder and can hold files that
+must never be published, so never use `git add .` here. A new file is added
+by name: `git add app/new-file.js`.
 
 Pages redeploys in a minute or two.
 
