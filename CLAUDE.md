@@ -424,8 +424,8 @@ an email the inbox agent had sorted more than two hours earlier.
   - `app/pricing.html`: the offer's name, hook and condition sit in
     `#offerDates`, which `renderOfferDates()` hides at `FOUNDATION_CLOSES`.
   - `app/foundation.html`: the pie script hides the hook and its condition
-    at `END` and the caption becomes "The offer is over. It ran to the end
-    of 31 December 2026." Both pages also hide `#offerSentence` then: the
+    at `END` and the caption becomes "The offer ran to the end of 31 December 2026 and is
+    now over." Both pages also hide `#offerSentence` then: the
     owner's sentence "During the Black Friday Launch Offer, first payments
     will not be charged before 1 January 2027 if you subscribe while your
     free 14-day trial is running."

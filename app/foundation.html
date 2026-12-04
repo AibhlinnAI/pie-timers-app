@@ -53,7 +53,7 @@
      take a description down when an offer ends, so it must stay true
      without anyone touching it. The dated offer lives in the page, where
      the scripts below take it down. -->
-<meta name="description" content="Foundation members of Pie Timers lock the price of AibhlínnAI Premium for as long as their subscription stays active. How the price lock works, who it is for, and when a first payment is taken.">
+<meta name="description" content="Foundation members of Pie Timers lock the price of AibhlínnAI Premium for as long as their subscription stays active. How the price lock works, who can join, and when a first payment is taken.">
 <meta name="theme-color" content="#1C1024">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
@@ -132,18 +132,18 @@
   you are on is the one that is locked. To switch between monthly and yearly
   and keep your price, write to us first.</p>
 
-  <h2>What it means</h2>
+  <h2>What membership means</h2>
   <ul>
-    <li><strong>It is a paid subscription.</strong> You pay the same price as
+    <li><strong>Membership is a paid subscription.</strong> You pay the same price as
     anyone who subscribes at launch. The difference is that yours stays
     there.</li>
-    <li><strong>It is tied to your account, not your device.</strong> Sign in
+    <li><strong>Membership is tied to your account, not your device.</strong> Sign in
     with the same email address on another device and your subscription comes
     with you.</li>
-    <li><strong>It holds while you stay subscribed.</strong> If your
+    <li><strong>Membership holds while you stay subscribed.</strong> If your
     subscription is cancelled or lapses, rejoining is at the price at that
     time.</li>
-    <li><strong>It covers AibhlínnAI Premium,</strong> for as long as
+    <li><strong>Membership covers AibhlínnAI Premium,</strong> for as long as
     AibhlínnAI offers a Premium subscription.</li>
     <li><strong>You hear from us first.</strong> If AibhlínnAI is ever sold or
     wound up, we will email you before anything changes.</li>
@@ -269,7 +269,7 @@
         text = days === 1 ? 'Last day of the offer.' : days + ' days left in the offer.';
       } else {
         left = 0;
-        text = 'The offer is over. It ran to the end of 31 December 2026.';
+        text = 'The offer ran to the end of 31 December 2026 and is now over.';
       }
       pie.setAttribute('d', wedge(left));
       caption.textContent = text;
@@ -355,7 +355,7 @@
       } else if (state === 'full') {
         show('Foundation is full. All 100 places have been taken. You can still subscribe at the same price, without the price lock.', true);
       } else if (state === 'closed') {
-        show('Foundation has closed. It ran to the end of 31 December 2026.');
+        show('Foundation ran to the end of 31 December 2026 and is now closed.');
       } else {
         line.hidden = true;
       }
