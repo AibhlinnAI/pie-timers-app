@@ -3677,7 +3677,7 @@ const AFTER = CLOSES + 1000;
   check('P6b on 31 December: the last day, hook still showing', lastDay.caption === 'Last day of the offer.' && lastDay.hook && lastDay.terms, lastDay);
   const over = pieAt(CLOSES);
   check('P6b at the closing instant: no pie, the hook and its condition come down',
-    over.caption === 'The offer is over. It ran to the end of 31 December 2026.' && over.d === '' && !over.hook && !over.terms, over);
+    over.caption === 'The offer ran to the end of 31 December 2026 and is now over.' && over.d === '' && !over.hook && !over.terms, over);
   check('P6b before the start it says when it starts', pieAt(OPENS - 1000).caption === 'The offer starts on 22 November 2026.');
 }
 
@@ -3698,7 +3698,7 @@ for (const [name, html] of Object.entries(PAGES)) {
   check('P7 ' + name + ': nothing is fetched before the Play check', iGuard >= 0 && !/fetch\(/.test(uncommented(carrier.slice(0, iGuard))));
 
   check('P9 ' + name + ' can say Foundation is full', html.includes('Foundation is full.'));
-  check('P9 ' + name + ' can say Foundation has closed', html.includes('Foundation has closed.'));
+  check('P9 ' + name + ' can say Foundation is now closed', html.includes('Foundation ran to the end of 31 December 2026 and is now closed.'));
   check('P9 ' + name + ' never builds markup from a string', !html.includes('innerHTML') && !html.includes('insertAdjacentHTML') && !html.includes('document.write'));
   check('P9 ' + name + ': no dash punctuation in what the script says', carrier !== '' && !/[–—]/.test(uncommented(carrier)));
 
@@ -3827,7 +3827,7 @@ for (const [name, html] of Object.entries(PAGES)) {
   check('P19 ' + name + ': the old rule is gone', !/30 days after (you|the day you) (made|signed)|whichever plan you pick|Premium stays free until 31 December/i.test(text));
   const carrier = scripts(html).find((js) => js.includes('foundation-status:begin')) || '';
   check('P19 ' + name + ': what the script says about the close is the end of 31 December 2026',
-    uncommented(carrier).includes('Foundation has closed. It ran to the end of 31 December 2026.'));
+    uncommented(carrier).includes('Foundation ran to the end of 31 December 2026 and is now closed.'));
 }
 check('P19 pricing.html: what happens after the trial is followed directly by "The trial needs no card"',
   reading(PRICING).includes(AFTER_TRIAL + ' The trial needs no card, and nothing is charged until you choose a plan above. If you made your account before 22 November 2026,'));
