@@ -8,12 +8,15 @@
     <color name="on_accent">#1C1024</color>
 
     <!-- The home screen widget, in the conference shirt's colours: its
-         purple for the ground, its cream for the names and times, its
-         orange for the border, and the app icon's green plate. One look
-         whatever the phone's theme, because a widget sits on a wallpaper.
-         Orange is kept to the border and the appointment pie. -->
-    <color name="widget_background">#4B2A5A</color>
-    <color name="widget_border">#FF8A00</color>
+         cream for the names and times, its orange for the border, and the
+         app icon's green plate. The ground is the shirt's purple and the
+         border the pie's orange, both at 70% so the wallpaper shows a
+         little through them (Mal, 8 Dec 2026; both were solid). The first
+         two digits are the opacity: B3 is 70%. One look whatever the
+         phone's theme. Orange is kept to the border and the appointment
+         pie. -->
+    <color name="widget_background">#B34B2A5A</color>
+    <color name="widget_border">#B3FF8A00</color>
     <color name="widget_text">#F6D7B0</color>
     <!-- The two names along the top, quieter than the pies under them:
          the cream thinned, and the suite's titanium, which is how the
