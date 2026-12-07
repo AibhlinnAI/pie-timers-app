@@ -79,7 +79,9 @@ its mark is on the right.
 - **Colours** (the owner, 26 Nov 2026: "B but on the shirt purple", then
   "a thin orange border"; the rest from a review he agreed to on 27 Nov).
   The ground is the shirt's purple inside an orange line drawn to the home
-  screen's own corners. Names and times are the shirt's cream. Orange is
+  screen's own corners, both at 70% so the wallpaper shows a little
+  through them (the owner, 8 Dec 2026; both were solid). Names and times
+  are the shirt's cream. Orange is
   kept to the border and the appointment pie. Each pie sits on the icon's
   green plate with a rim, and keeps the app's meaning for colour (purple
   for a break, green for the end of the day, orange for an appointment),
