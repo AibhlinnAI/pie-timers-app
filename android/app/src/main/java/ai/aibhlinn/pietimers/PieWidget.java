@@ -333,8 +333,8 @@ public class PieWidget extends AppWidgetProvider {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         float edge = Math.max(1f, size / 48f);
         /* The plate's cream rim is finer than the other lines (Mal,
-           8 Dec 2026: "thinner", twice; it was edge). */
-        float rim = Math.max(1f, size / 72f);
+           8 Dec 2026: "thinner", three times; it was edge). */
+        float rim = Math.max(1f, size / 96f);
         RectF plate = new RectF(edge, edge, size - edge, size - edge);
         float inset = plate.width() / 2f * (1f - PIE_ON_PLATE);
         RectF dial = new RectF(plate.left + inset, plate.top + inset,
