@@ -92,7 +92,8 @@ its mark is on the right.
   been reached keeps a thin ring of its colour; a place with nothing today
   keeps a faint outline. The two names along the top are quieter in
   colour than the pies but a little bigger than the rest of the text, 15sp
-  (the owner, 8 Dec 2026; they were 12sp), and "AibhlínnAI" and its mark
+  (the owner, 8 Dec 2026; they were 12sp), each with its icon at 16dp to
+  keep the icon a touch bigger than its name, and "AibhlínnAI" and its mark
   are the suite's titanium
   (`brand/README.md`). All in `res/values/colors.xml`. Seen on the Pixel 6
   below with all three pies running, at full width, three cells and two
