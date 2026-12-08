@@ -101,7 +101,8 @@ its mark is on the right.
   cells; and the reached and empty looks, from a made-up week. Narrower
   than 240dp the top line shows its two icons without the names, and a
   pie with under 100dp of width gets smaller text. Both QR codes were
-  read by another phone's camera on 27 Nov 2026.
+  read by another phone's camera on 27 Nov 2026, and the aibhlinn.ai code
+  again in its new blue on titanium by an iPad's camera on 8 Dec 2026.
 - **The app holds no timer maths.** A widget is drawn by Android while the
   app is closed, so it cannot ask the page anything. The page works out the
   next seven days (`widgetSnapshot` in `app/app.js`) and hands them to
