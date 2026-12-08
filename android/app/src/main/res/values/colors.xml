@@ -22,7 +22,10 @@
          the cream thinned, and the suite's titanium, which is how the
          AibhlínnAI wordmark is drawn on a dark ground (brand/README.md). -->
     <color name="widget_brand">#CCF6D7B0</color>
-    <color name="widget_brand_ai">#CED1D8</color>
+    <!-- Lightened (Mal, 8 Dec 2026) from the flat titanium #CED1D8 to
+         #DDE0E7, the upper mid of the wordmark's own titanium gradient
+         (brand/README.md). -->
+    <color name="widget_brand_ai">#DDE0E7</color>
     <!-- The plate and its rim. What is eaten shows the plate. The rim is
          the shirt's cream, as the names and times are, so each plate
          stands out on the purple (Mal, 8 Dec 2026; it was a dark green,

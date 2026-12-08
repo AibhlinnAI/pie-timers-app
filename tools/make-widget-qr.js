@@ -24,11 +24,13 @@ const qrcode = require('../app/qrcode.js');
 // tile, because some phone scanners cannot read an inverted code.
 // Pie Timers: as the conference shirt's QR is, plum squares on cream.
 // AibhlínnAI (Mal, 8 Dec 2026): the suite's brand blue on its titanium,
-// the two colours of the AibhlínnAI logo (brand/README.md).
+// the two colours of the AibhlínnAI logo (brand/README.md). The titanium
+// is #DDE0E7, the lighter upper mid of the wordmark's gradient, not the
+// flat #CED1D8.
 const CODES = [
   ['widget_qr_pie.xml', 'https://play.google.com/store/apps/details?id=ai.aibhlinn.pietimers',
     '#F6D7B0', '#2E1838'],
-  ['widget_qr_ai.xml', 'https://aibhlinn.ai', '#CED1D8', '#050818'],
+  ['widget_qr_ai.xml', 'https://aibhlinn.ai', '#DDE0E7', '#050818'],
 ];
 const QUIET = 4;   // the blank margin the QR standard asks for, in modules
 
