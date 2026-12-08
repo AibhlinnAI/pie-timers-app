@@ -14,14 +14,16 @@
         <item name="postSplashScreenTheme">@style/Theme.PieTimers</item>
     </style>
 
-    <!-- The home screen widget's three kinds of text (layout/widget_pies.xml). -->
+    <!-- The home screen widget's three kinds of text (layout/widget_pies.xml).
+         The two names along the top are a little bigger than everything
+         under them (Mal, 8 Dec 2026; they were 12sp). -->
     <style name="Widget.PieTimers.Brand" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textColor">@color/widget_brand</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <style name="Widget.PieTimers.Label" parent="">

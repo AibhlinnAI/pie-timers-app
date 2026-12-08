@@ -76,10 +76,11 @@ public class PieWidget extends AppWidgetProvider {
     private static final int MAX_PIE_DP = 140;
     /* Everything in the widget that is not pie: padding, the name in the
        corner, and the two lines of text. */
-    private static final int CHROME_DP = 72;
+    private static final int CHROME_DP = 76;
     /* Narrower than this and the two names along the top do not both
-       fit, so only their icons are shown. */
-    private static final int NAMES_DP = 200;
+       fit, so only their icons are shown. Was 200 while the names were
+       12sp; raised with them to 15sp. */
+    private static final int NAMES_DP = 240;
     /* A pie with less width than this gets smaller text, so one pie's
        time never runs into the next. */
     private static final int ROOMY_SLOT_DP = 100;
@@ -221,6 +222,10 @@ public class PieWidget extends AppWidgetProvider {
                 ai ? R.string.widget_qr_ai_about : R.string.widget_qr_pie_about));
         views.setTextViewText(R.id.widget_qr_caption, context.getString(
                 ai ? R.string.widget_qr_ai_caption : R.string.widget_qr_pie_caption));
+        // The aibhlinn.ai side is in the suite's colours, its line under the
+        // code in the titanium of the AibhlínnAI name above it.
+        views.setTextColor(R.id.widget_qr_caption, ContextCompat.getColor(context,
+                ai ? R.color.widget_brand_ai : R.color.widget_text));
         return views;
     }
 
@@ -327,6 +332,9 @@ public class PieWidget extends AppWidgetProvider {
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         float edge = Math.max(1f, size / 48f);
+        /* The plate's cream rim is finer than the other lines (Mal,
+           8 Dec 2026: "thinner", three times; it was edge). */
+        float rim = Math.max(1f, size / 96f);
         RectF plate = new RectF(edge, edge, size - edge, size - edge);
         float inset = plate.width() / 2f * (1f - PIE_ON_PLATE);
         RectF dial = new RectF(plate.left + inset, plate.top + inset,
@@ -339,10 +347,11 @@ public class PieWidget extends AppWidgetProvider {
         /* A plate with nothing on it today still has its outline, so the
            place reads as empty and not as missing. */
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(edge);
+        paint.setStrokeWidth(rim);
         paint.setColor(ContextCompat.getColor(context,
                 slot.seen ? R.color.widget_plate_rim : R.color.widget_off_rim));
         canvas.drawOval(plate, paint);
+        paint.setStrokeWidth(edge);
         /* Reached: the pie is eaten, and a thin ring in its own colour
            stays to say which pie it was. */
         if (slot.seen && slot.fraction <= 0f) {

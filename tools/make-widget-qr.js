@@ -20,13 +20,21 @@ const fs = require('fs');
 const path = require('path');
 const qrcode = require('../app/qrcode.js');
 
+// Each code in its own brand's colours, always dark squares on a light
+// tile, because some phone scanners cannot read an inverted code.
+// Pie Timers: as the conference shirt's QR is, plum squares on cream.
+// AibhlínnAI (Mal, 8 Dec 2026): the suite's brand blue on its titanium,
+// the two colours of the AibhlínnAI logo (brand/README.md). The titanium
+// is #DDE0E7, the lighter upper mid of the wordmark's gradient, not the
+// flat #CED1D8.
 const CODES = [
-  ['widget_qr_pie.xml', 'https://play.google.com/store/apps/details?id=ai.aibhlinn.pietimers'],
-  ['widget_qr_ai.xml', 'https://aibhlinn.ai'],
+  ['widget_qr_pie.xml', 'https://play.google.com/store/apps/details?id=ai.aibhlinn.pietimers',
+    '#F6D7B0', '#2E1838'],
+  ['widget_qr_ai.xml', 'https://aibhlinn.ai', '#DDE0E7', '#050818'],
 ];
 const QUIET = 4;   // the blank margin the QR standard asks for, in modules
 
-for (const [FILE, URL] of CODES) {
+for (const [FILE, URL, TILE, INK] of CODES) {
 const qr = qrcode(0, 'M');
 qr.addData(URL);
 qr.make();
@@ -45,12 +53,8 @@ for (let r = 0; r < n; r++) {
   }
 }
 
-// Drawn the way the conference shirt's QR is: plum squares on a cream
-// tile with rounded corners (the shirt's tile is 280 across with corners
-// of 14, so a twentieth of its width). Dark on light, never the other way
-// round, because some phone scanners cannot read an inverted code.
-const CREAM = '#F6D7B0';
-const PLUM = '#2E1838';
+// A tile with rounded corners, as on the conference shirt (its tile is
+// 280 across with corners of 14, so a twentieth of its width).
 const r = size / 20;
 const tile = 'M' + r + ',0h' + (size - 2 * r) + 'a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r +
   'v' + (size - 2 * r) + 'a' + r + ',' + r + ' 0 0 1 -' + r + ',' + r +
@@ -66,10 +70,10 @@ const xml = `<?xml version="1.0" encoding="utf-8"?>
     android:viewportWidth="${size}"
     android:viewportHeight="${size}">
     <path
-        android:fillColor="${CREAM}"
+        android:fillColor="${TILE}"
         android:pathData="${tile}" />
     <path
-        android:fillColor="${PLUM}"
+        android:fillColor="${INK}"
         android:pathData="${d}" />
 </vector>
 `;
