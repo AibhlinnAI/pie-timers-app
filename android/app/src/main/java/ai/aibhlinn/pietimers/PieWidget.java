@@ -332,6 +332,9 @@ public class PieWidget extends AppWidgetProvider {
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         float edge = Math.max(1f, size / 48f);
+        /* The plate's cream rim is finer than the other lines (Mal,
+           8 Dec 2026: "thinner", twice; it was edge). */
+        float rim = Math.max(1f, size / 72f);
         RectF plate = new RectF(edge, edge, size - edge, size - edge);
         float inset = plate.width() / 2f * (1f - PIE_ON_PLATE);
         RectF dial = new RectF(plate.left + inset, plate.top + inset,
@@ -344,10 +347,11 @@ public class PieWidget extends AppWidgetProvider {
         /* A plate with nothing on it today still has its outline, so the
            place reads as empty and not as missing. */
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(edge);
+        paint.setStrokeWidth(rim);
         paint.setColor(ContextCompat.getColor(context,
                 slot.seen ? R.color.widget_plate_rim : R.color.widget_off_rim));
         canvas.drawOval(plate, paint);
+        paint.setStrokeWidth(edge);
         /* Reached: the pie is eaten, and a thin ring in its own colour
            stays to say which pie it was. */
         if (slot.seen && slot.fraction <= 0f) {
