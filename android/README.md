@@ -86,7 +86,8 @@ its mark is on the right.
   through them (the owner, 8 Dec 2026; both were solid). Names and times
   are the shirt's cream. Orange is
   kept to the border and the appointment pie. Each pie sits on the icon's
-  green plate with a rim, and keeps the app's meaning for colour (purple
+  green plate with a cream rim (the owner, 8 Dec 2026; it was a dark green
+  that disappeared on the purple), and keeps the app's meaning for colour (purple
   for a break, green for the end of the day, orange for an appointment),
   the purple and green lightened to stand out on the plate. A pie that has
   been reached keeps a thin ring of its colour; a place with nothing today

@@ -23,9 +23,12 @@
          AibhlínnAI wordmark is drawn on a dark ground (brand/README.md). -->
     <color name="widget_brand">#CCF6D7B0</color>
     <color name="widget_brand_ai">#CED1D8</color>
-    <!-- The plate and its rim. What is eaten shows the plate. -->
+    <!-- The plate and its rim. What is eaten shows the plate. The rim is
+         the shirt's cream, as the names and times are, so each plate
+         stands out on the purple (Mal, 8 Dec 2026; it was a dark green,
+         #3E5A4A, that disappeared). -->
     <color name="widget_plate">#32493C</color>
-    <color name="widget_plate_rim">#3E5A4A</color>
+    <color name="widget_plate_rim">#F6D7B0</color>
     <!-- The app's meaning for each colour (purple for a break, green for
          the end of the day, orange for an appointment), the purple and
          the green lightened until they stand out on the green plate and
