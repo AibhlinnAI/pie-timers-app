@@ -71,9 +71,12 @@ its mark is on the right.
   one.
 - **The two QR codes** are the plain addresses with nothing added: no tag
   and no referrer. They are pictures made once by
-  `tools/make-widget-qr.js`, drawn as on the back of the conference shirt:
-  plum squares on a cream tile. Under the Play one is the shirt's line,
-  "sometimes you eat the pie…"; under the other, "aibhlinn.ai". A QR code
+  `tools/make-widget-qr.js`, each in its own brand's colours and always
+  dark on light. The Play one is drawn as on the back of the conference
+  shirt, plum squares on a cream tile, with the shirt's line under it,
+  "sometimes you eat the pie…". The aibhlinn.ai one is the suite's brand
+  blue on its titanium (the owner, 8 Dec 2026), with "aibhlinn.ai" under
+  it in titanium. A QR code
   is for another phone to scan, so nothing in the app opens either
   address.
 - **Colours** (the owner, 26 Nov 2026: "B but on the shirt purple", then
@@ -87,12 +90,14 @@ its mark is on the right.
   for a break, green for the end of the day, orange for an appointment),
   the purple and green lightened to stand out on the plate. A pie that has
   been reached keeps a thin ring of its colour; a place with nothing today
-  keeps a faint outline. The two names along the top are quieter than the
-  pies, and "AibhlínnAI" and its mark are the suite's titanium
+  keeps a faint outline. The two names along the top are quieter in
+  colour than the pies but a little bigger than the rest of the text, 15sp
+  (the owner, 8 Dec 2026; they were 12sp), and "AibhlínnAI" and its mark
+  are the suite's titanium
   (`brand/README.md`). All in `res/values/colors.xml`. Seen on the Pixel 6
   below with all three pies running, at full width, three cells and two
   cells; and the reached and empty looks, from a made-up week. Narrower
-  than 200dp the top line shows its two icons without the names, and a
+  than 240dp the top line shows its two icons without the names, and a
   pie with under 100dp of width gets smaller text. Both QR codes were
   read by another phone's camera on 27 Nov 2026.
 - **The app holds no timer maths.** A widget is drawn by Android while the

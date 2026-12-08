@@ -76,10 +76,11 @@ public class PieWidget extends AppWidgetProvider {
     private static final int MAX_PIE_DP = 140;
     /* Everything in the widget that is not pie: padding, the name in the
        corner, and the two lines of text. */
-    private static final int CHROME_DP = 72;
+    private static final int CHROME_DP = 76;
     /* Narrower than this and the two names along the top do not both
-       fit, so only their icons are shown. */
-    private static final int NAMES_DP = 200;
+       fit, so only their icons are shown. Was 200 while the names were
+       12sp; raised with them to 15sp. */
+    private static final int NAMES_DP = 240;
     /* A pie with less width than this gets smaller text, so one pie's
        time never runs into the next. */
     private static final int ROOMY_SLOT_DP = 100;
@@ -221,6 +222,10 @@ public class PieWidget extends AppWidgetProvider {
                 ai ? R.string.widget_qr_ai_about : R.string.widget_qr_pie_about));
         views.setTextViewText(R.id.widget_qr_caption, context.getString(
                 ai ? R.string.widget_qr_ai_caption : R.string.widget_qr_pie_caption));
+        // The aibhlinn.ai side is in the suite's colours, its line under the
+        // code in the titanium of the AibhlínnAI name above it.
+        views.setTextColor(R.id.widget_qr_caption, ContextCompat.getColor(context,
+                ai ? R.color.widget_brand_ai : R.color.widget_text));
         return views;
     }
 

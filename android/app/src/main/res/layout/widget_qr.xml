@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The other side of the widget: a QR code, for the app's Google Play
      page or for aibhlinn.ai (PieWidget.java puts in the picture and the
-     line under it), drawn as it is on the back of the conference shirt:
-     plum squares on a cream tile. Tapping the code turns it back to the
+     line under it). The Pie Timers code is drawn as on the back of the
+     conference shirt, plum squares on a cream tile; the aibhlinn.ai code
+     in the suite's brand blue on titanium (tools/make-widget-qr.js). Tapping the code turns it back to the
      pies. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
