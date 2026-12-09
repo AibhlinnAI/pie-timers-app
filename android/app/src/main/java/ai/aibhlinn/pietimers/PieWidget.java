@@ -276,8 +276,13 @@ public class PieWidget extends AppWidgetProvider {
             views.setTextViewText(TIME[i], time);
             views.setTextViewTextSize(LABEL[i], TypedValue.COMPLEX_UNIT_SP, roomy ? 12 : 11);
             views.setTextViewTextSize(TIME[i], TypedValue.COMPLEX_UNIT_SP, roomy ? 14 : 12);
+            /* End of Day's "Eaten" is a quiet green, its ring's colour
+               muted as the lilac mutes the break pie's purple. The break
+               pie's stays lilac, like every slot that is not running
+               (Mal, 9 Dec 2026). */
             views.setTextColor(TIME[i], ContextCompat.getColor(context,
-                    slot.running() ? R.color.widget_text : R.color.widget_off));
+                    slot.running() ? R.color.widget_text
+                            : slot.seen && i == 1 ? R.color.widget_off_end : R.color.widget_off));
             views.setImageViewBitmap(PIE[i], pie(context, piePx, slot, i));
             views.setContentDescription(SLOT[i], slot.running()
                     ? context.getString(R.string.widget_slot_spoken, slot.label, time)
