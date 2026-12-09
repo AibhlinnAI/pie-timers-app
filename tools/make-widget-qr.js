@@ -3,7 +3,7 @@
    Makes the two QR codes the Android home screen widget shows, in
    android/app/src/main/res/drawable/:
      widget_qr_pie.xml   the app's Google Play page
-     widget_qr_ai.xml    aibhlinn.ai
+     widget_qr_ai.xml    meet.aibhlinn.ai
 
    Each is its address and nothing else: no tag, no referrer, nothing
    that says who scanned it or whose phone showed it. They never change,
@@ -30,7 +30,7 @@ const qrcode = require('../app/qrcode.js');
 const CODES = [
   ['widget_qr_pie.xml', 'https://play.google.com/store/apps/details?id=ai.aibhlinn.pietimers',
     '#F6D7B0', '#2E1838'],
-  ['widget_qr_ai.xml', 'https://aibhlinn.ai', '#DDE0E7', '#050818'],
+  ['widget_qr_ai.xml', 'https://meet.aibhlinn.ai', '#DDE0E7', '#050818'],
 ];
 const QUIET = 4;   // the blank margin the QR standard asks for, in modules
 
