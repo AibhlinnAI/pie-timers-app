@@ -63,6 +63,11 @@ its mark is on the right.
 - **Sizes.** It starts four cells wide and two tall, which shows all three
   pies. It can be dragged down to two by two, or made larger. A narrower
   widget shows fewer pies: those still counting down first, soonest first.
+  On a widget taller than two cells each pie keeps its name just above
+  and its time just below, 6dp away, and the three sit together in the
+  middle of the space (the owner, 9 Dec 2026: the text should never
+  depart from the pies). Seen on the Pixel 6 at four by two, two by two
+  and a page-tall widget.
 - **Tap a pie** to open the app. **Tap "Pie Timers"** to turn the widget
   over to a QR code for the app's Google Play page, or **"AibhlínnAI"** for
   one to meet.aibhlinn.ai. Tap the same name again, or the code, to turn it
@@ -131,8 +136,8 @@ its mark is on the right.
   app through the debugging port, because the live site did not have
   `widgetSnapshot` yet. Once the site had it, the test app handed the week
   over by itself on leaving the screen, and the widget drew the app's own
-  timers. Still to check: the QR code read by another phone's camera, and
-  taller sizes.
+  timers. Both later checks are done: the QR codes were read by another
+  phone's camera, and taller sizes were seen on 9 Dec 2026.
 
 ## Phone notifications (release 7 on)
 

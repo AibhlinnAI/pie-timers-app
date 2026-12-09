@@ -75,8 +75,9 @@ public class PieWidget extends AppWidgetProvider {
     private static final int MIN_PIE_DP = 28;
     private static final int MAX_PIE_DP = 140;
     /* Everything in the widget that is not pie: padding, the name in the
-       corner, and the two lines of text. */
-    private static final int CHROME_DP = 76;
+       corner, the two lines of text and the gap each side of the pie
+       (8dp more on 9 Dec 2026, when the gaps went from 2dp to 6dp). */
+    private static final int CHROME_DP = 84;
     /* Narrower than this and the two names along the top do not both
        fit, so only their icons are shown. Was 200 while the names were
        12sp; raised with them to 15sp. */

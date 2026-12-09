@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The home screen widget: up to three pies, each with its name above
-     and the time left below. PieWidget.java fills it in and hides the
+     and the time left below. Each pie is drawn at the size it needs, and
+     the three together sit in the middle of the space, so on a tall
+     widget the name and time stay with the pie (Mal, 9 Dec 2026). PieWidget.java fills it in and hides the
      pies a narrow widget has no room for. Only the kinds of view Android
      allows in a widget are used here. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -29,7 +31,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical">
 
             <TextView
@@ -38,11 +40,11 @@
 
             <ImageView
                 android:id="@+id/slot1_pie"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="2dp"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:adjustViewBounds="true"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter" />
 
@@ -56,7 +58,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical">
 
             <TextView
@@ -65,11 +67,11 @@
 
             <ImageView
                 android:id="@+id/slot2_pie"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="2dp"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:adjustViewBounds="true"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter" />
 
@@ -83,7 +85,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_horizontal"
+            android:gravity="center"
             android:orientation="vertical">
 
             <TextView
@@ -92,11 +94,11 @@
 
             <ImageView
                 android:id="@+id/slot3_pie"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="2dp"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:adjustViewBounds="true"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter" />
 
