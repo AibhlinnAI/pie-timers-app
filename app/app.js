@@ -3719,6 +3719,13 @@
     return phase.dayReached ? 'Breaks done for today' : 'Next stop - end of day!';
   }
 
+  /* The break card's heading once the day's breaks are eaten. The widget
+     names its finished break pie the same way (widgetWorkPies()). */
+  function breaksDoneTitle(list) {
+    var hasExtras = list.some(function (b) { return !b.isLunch; });
+    return hasExtras ? 'Breaks' : state.settings.lunchLabel || 'Lunch';
+  }
+
   function paintBreakCard(pies, list) {
     var shift = pies.shift;
     var phase = breakPhase(pies, list);
@@ -3745,9 +3752,8 @@
 
     /* Past the last break, or with none, the card is about the day's
        breaks as a whole, so it takes their plain name. */
-    var hasExtras = list.some(function (b) { return !b.isLunch; });
-    if (phase.mode === 'none' || (phase.mode === 'done' && hasExtras)) phase.label = 'Breaks';
-    else if (phase.mode === 'done') phase.label = state.settings.lunchLabel || 'Lunch';
+    if (phase.mode === 'none') phase.label = 'Breaks';
+    else if (phase.mode === 'done') phase.label = breaksDoneTitle(list);
     else phase.label = breakTitle(phase.brk, shift.day);
     if (heading && heading.textContent !== phase.label) heading.textContent = phase.label;
     breakHeadingOwned = true;
@@ -5882,6 +5888,14 @@
     } else if (phase.mode === 'during') {
       // A break running out is not urgent, same as on the dashboard.
       out[0] = span(phase.timer, cfg.start * 60, phase.brk.name, true);
+    } else if (phase.mode === 'done') {
+      /* The day's breaks are eaten. The last break stays on its plate,
+         finished, the way End of Day does once it ends, so the widget
+         never shows an empty plate as if no break was set (Mal,
+         9 Dec 2026). */
+      var lastAt = relMinute(cfg, phase.brk.start);
+      out[0] = span(computeTimer(0, lastAt, (lastAt + phase.brk.minutes) % 1440),
+                    cfg.start * 60, breaksDoneTitle(phase.list), true);
     }
     out[1] = span(pies.end, 0, endLabel(shift.day));
     return out;
