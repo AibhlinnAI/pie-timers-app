@@ -276,8 +276,11 @@ public class PieWidget extends AppWidgetProvider {
             views.setTextViewText(TIME[i], time);
             views.setTextViewTextSize(LABEL[i], TypedValue.COMPLEX_UNIT_SP, roomy ? 12 : 11);
             views.setTextViewTextSize(TIME[i], TypedValue.COMPLEX_UNIT_SP, roomy ? 14 : 12);
+            /* "Eaten" takes the colour of the pie's own ring, so the word
+               and the ring read as one (Mal, 9 Dec 2026). */
             views.setTextColor(TIME[i], ContextCompat.getColor(context,
-                    slot.running() ? R.color.widget_text : R.color.widget_off));
+                    slot.running() ? R.color.widget_text
+                            : slot.seen ? FILL[i] : R.color.widget_off));
             views.setImageViewBitmap(PIE[i], pie(context, piePx, slot, i));
             views.setContentDescription(SLOT[i], slot.running()
                     ? context.getString(R.string.widget_slot_spoken, slot.label, time)
