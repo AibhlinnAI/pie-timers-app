@@ -65,7 +65,7 @@ its mark is on the right.
   widget shows fewer pies: those still counting down first, soonest first.
 - **Tap a pie** to open the app. **Tap "Pie Timers"** to turn the widget
   over to a QR code for the app's Google Play page, or **"AibhlínnAI"** for
-  one to aibhlinn.ai. Tap the same name again, or the code, to turn it
+  one to meet.aibhlinn.ai. Tap the same name again, or the code, to turn it
   back. A swipe was asked for and cannot be built: a home screen keeps
   sideways swipes for moving between its own pages, so a widget never sees
   one.
@@ -74,11 +74,13 @@ its mark is on the right.
   `tools/make-widget-qr.js`, each in its own brand's colours and always
   dark on light. The Play one is drawn as on the back of the conference
   shirt, plum squares on a cream tile, with the shirt's line under it,
-  "sometimes you eat the pie…". The aibhlinn.ai one is the suite's brand
-  blue on its titanium (the owner, 8 Dec 2026), with "aibhlinn.ai" under
+  "sometimes you eat the pie…". The meet.aibhlinn.ai one is the suite's brand
+  blue on its titanium (the owner, 8 Dec 2026), with "meet.aibhlinn.ai" under
   it in titanium. A QR code
   is for another phone to scan, so nothing in the app opens either
-  address.
+  address. `meet.aibhlinn.ai` is a copy of the aibhlinn.ai site with no price and
+  no link to a place of sale (the owner, 9 Dec 2026), so the Play app links to
+  none; it is rebuilt from aibhlinn.ai, never edited by hand.
 - **Colours** (the owner, 26 Nov 2026: "B but on the shirt purple", then
   "a thin orange border"; the rest from a review he agreed to on 27 Nov).
   The ground is the shirt's purple inside an orange line drawn to the home
@@ -101,7 +103,7 @@ its mark is on the right.
   cells; and the reached and empty looks, from a made-up week. Narrower
   than 240dp the top line shows its two icons without the names, and a
   pie with under 100dp of width gets smaller text. Both QR codes were
-  read by another phone's camera on 27 Nov 2026, and the aibhlinn.ai code
+  read by another phone's camera on 27 Nov 2026, and the aibhlinn.ai code (then pointing at the main site)
   again in its new blue on titanium by an iPad's camera on 8 Dec 2026.
 - **The app holds no timer maths.** A widget is drawn by Android while the
   app is closed, so it cannot ask the page anything. The page works out the
