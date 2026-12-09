@@ -35,7 +35,7 @@
     <string name="widget_qr_ai_about">QR code for meet.aibhlinn.ai</string>
     <!-- Under a pie: nothing running, and the time arrived. -->
     <string name="widget_idle">–</string>
-    <string name="widget_reached">Done</string>
+    <string name="widget_reached">Eaten</string>
     <!-- Read out by a screen reader: "Lunch, 1h 20m left". -->
     <string name="widget_slot_spoken">%1$s, %2$s left</string>
 </resources>

@@ -71,7 +71,7 @@ const FUNCTIONS = [
   'pad', 'isoDate', 'isMinute', 'emptyBreakDay', 'dayNameOf', 'secondsSinceMidnight',
   'dayConfig', 'hasAgenda', 'lunchLabel', 'endLabel',
   'computeTimer', 'currentShift', 'worksOn', 'shiftLengthSec', 'workPies',
-  'breakKey', 'relMinute', 'dayBreaks', 'breakReachable', 'breakPhase', 'breakTitle',
+  'breakKey', 'relMinute', 'dayBreaks', 'breakReachable', 'breakPhase', 'breakTitle', 'breaksDoneTitle',
   'appointmentDate', 'nextAppointment', 'computeAppointmentTimer',
   'widgetInstant', 'widgetLabel', 'widgetWorkPies', 'widgetAppointments', 'widgetSnapshot'
 ];
@@ -88,7 +88,7 @@ function world(state, breaks, startMs) {
   const sandbox = { Date: FakeDate, state, breaks, AGENDA: { id: 'none', date: '1999-01-01' } };
   vm.createContext(sandbox);
   vm.runInContext(CONSTANTS.map(constant).join('\n') + '\n' + FUNCTIONS.map(fn).join('\n') + `
-    this.api = { widgetSnapshot, workPies, dayBreaks, breakPhase, breakTitle, lunchLabel,
+    this.api = { widgetSnapshot, workPies, dayBreaks, breakPhase, breakTitle, breaksDoneTitle, lunchLabel,
                  endLabel, nextAppointment, computeAppointmentTimer };`, sandbox);
   return { api: sandbox.api, D: FakeDate };
 }
@@ -136,6 +136,12 @@ const CASES = [
       { id: 'a', start: 630, minutes: 15, name: 'Morning tea', headHome: false },
       { id: 'b', start: 900, minutes: null, name: 'School run', headHome: true }
     ]) },
+  { name: 'last break eaten, then the afternoon',
+    state: { schedule: week(day(540, 750, 1020)), settings: settings(), appointments: [], calendarEvents: [] },
+    breaks: withBreaks(30, [{ id: 'a', start: 900, minutes: 15, name: 'Afternoon tea', headHome: false }]) },
+  { name: 'only a timed lunch, renamed, eaten',
+    state: { schedule: week(day(540, 750, 1020)), settings: settings({ lunchLabel: 'Dinner' }), appointments: [], calendarEvents: [] },
+    breaks: withBreaks(30, []) },
   { name: 'night shift, seven days',
     state: { schedule: week(day(1320, 120, 360), day(1320, 120, 360)), settings: settings(), appointments: [], calendarEvents: [] },
     breaks: withBreaks(null, [{ id: 'n', start: 240, minutes: 20, name: 'Smoko', headHome: false }]) },
@@ -182,6 +188,10 @@ function dashboardAt(api, D, t) {
     if (phase.mode === 'classic') out[0] = from(pies.lunch, api.lunchLabel(pies.shift.day));
     else if (phase.mode === 'before' || phase.mode === 'reached') out[0] = from(phase.timer, api.breakTitle(phase.brk, pies.shift.day));
     else if (phase.mode === 'during') out[0] = from(phase.timer, phase.brk.name, true);
+    /* Past the last break with a length: the pie is eaten, and the widget
+       keeps it on its plate as End of Day is kept, never an empty plate. */
+    else if (phase.mode === 'done') out[0] = { label: api.breaksDoneTitle(phase.list), quiet: 1, eaten: true,
+                                               timer: { remainingSec: 0, progress: 1, notStarted: false } };
     out[1] = from(pies.end, api.endLabel(pies.shift.day));
   }
   const appointment = api.nextAppointment(now);
@@ -218,6 +228,7 @@ CASES.forEach(c => {
   });
 
   let compared = 0;
+  let eaten = 0;
   for (let q = 0; q < 7 * 96; q++) {
     // 15 minutes apart, plus a drift so every second of the minute is met.
     const t = Math.floor(START / 60000) * 60000 + q * 900000 + ((q * 37) % 900) * 1000 + 500;
@@ -232,6 +243,7 @@ CASES.forEach(c => {
       compared++;
       check('label: ' + when, got.label === clip(w.label), got.label + ' / ' + w.label);
       check('urgent rule: ' + when, got.quiet === w.quiet);
+      if (w.eaten) { eaten++; check('eaten, shown as a ring: ' + when, got.leftMs === 0 && got.fraction === 0, JSON.stringify(got)); continue; }
       if (w.timer.notStarted) {
         check('held full before it starts: ' + when, got.fraction === 1, String(got.fraction));
       } else {
@@ -243,7 +255,7 @@ CASES.forEach(c => {
       }
     }
   }
-  console.log('  ' + (failed === before ? 'ok' : 'FAILED') + ': ' + compared + ' pies compared, ' +
+  console.log('  ' + (failed === before ? 'ok' : 'FAILED') + ': ' + compared + ' pies compared (' + eaten + ' eaten), ' +
               snap.slots.map(s => s.length).join('/') + ' pieces, ' + bytes + ' characters, ' + took + ' ms');
 });
 
