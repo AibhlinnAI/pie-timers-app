@@ -180,9 +180,18 @@ async function fetchFeed(rawUrl: string): Promise<string> {
     });
 
     if (!response.ok) {
+      /* 401 and 403 mean the calendar exists but refused this link. The
+         usual cause is the PUBLIC address of a private calendar, which is
+         all Google Workspace shows until the admin allows external
+         sharing (7 Dec 2026). A bare "replied 401" told the person
+         nothing they could act on. */
       throw new Error(
         response.status === 404
           ? "The calendar link was not found. Check the link has not been reset."
+          : response.status === 401 || response.status === 403
+          ? "That calendar refused the link. Use the private (secret) address, " +
+            "not the public one. On a work or school Google account, see " +
+            "\"No secret address?\" under Calendar sync."
           : `The calendar server replied ${response.status}.`,
       );
     }
