@@ -3238,6 +3238,9 @@
 
     form.hidden = Boolean(reason);
     help.hidden = Boolean(reason);
+    // Workspace help travels with the main help: same audience, same moment.
+    var workspaceHelp = $('calendarWorkspaceHelp');
+    if (workspaceHelp) workspaceHelp.hidden = Boolean(reason);
     connected.hidden = Boolean(reason) || calendarFeeds.length === 0;
 
     // Offer the one-click path only when no live Google connection exists.

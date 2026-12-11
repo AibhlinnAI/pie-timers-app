@@ -49,7 +49,7 @@ var SHELL = [
   'notify.js?v=144',
   'sync.js?v=143',
   'qrcode.js',
-  'app.js?v=149',
+  'app.js?v=150',
   'icon.svg',
   'icon-512-any.png',
   'icon-512-maskable.png',
