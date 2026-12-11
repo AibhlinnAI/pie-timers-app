@@ -79,6 +79,12 @@
     color:var(--ink); }
   .offer-terms{ margin:6px 0 0; font-size:.9rem; line-height:1.5; color:var(--ink); }
   .offer-dates[hidden] + .hint{ margin-top:0; }
+  /* The free-time rule: full-size text, a bold lead and a short list. */
+  .trial-rule{ margin:16px 0 0; font-size:1rem; color:var(--ink-muted); }
+  .trial-rule p{ margin:0 0 .5em; }
+  .trial-rule ul{ margin:.2em 0 .6em; padding-left:1.2em; }
+  .trial-rule li + li{ margin-top:.3em; }
+  .trial-rule strong{ color:var(--ink); }
   /* The line under the plan cards: large enough to be seen after a press. */
   #pricingStatus.status-line--buy{ margin:12px 0 0; font-size:1rem; text-align:center; }
 </style>
@@ -202,18 +208,30 @@
 
     <p class="hint">Prices are in Australian dollars and include GST or VAT.
     In some countries, such as Canada, sales tax is added at checkout. Checkout
-    shows the final price, in Australian dollars. Every new account starts with a 14-day free trial. Subscribe
-    while the free trial is running and you get more free time before your
-    first payment: on a yearly plan you will get your first 30 days free from
-    the day you started your AibhlínnAI account, or 21 days for a monthly
-    plan. <span id="offerSentence">During the Black Friday Launch Offer,
-    first payments will not be charged before 1 January 2027 if you subscribe
-    while your free 14-day trial is running.</span> If you
-    subscribe after your trial has ended, you pay on the day you subscribe.
-    The trial needs no card, and nothing is charged until you choose a plan
-    above. If you made your account before 22 November 2026, your free trial
-    runs to the end of 5 December 2026, even if an earlier trial had
-    ended.</p>
+    shows the final price, in Australian dollars.</p>
+
+    <!-- The free-time rule as a lead and a list, so it scans (Dec 2026).
+         Same facts as the paragraph it replaces; tools/foundation-test.mjs
+         (P19, P21) pins the wording and the owner's sentence. -->
+    <div class="trial-rule">
+      <p><strong>Every new account starts with a 14-day free trial.</strong></p>
+      <p>Subscribe while the free trial is running and you get more free time
+      before your first payment, counted from the day you started your
+      AibhlínnAI account:</p>
+      <ul>
+        <li><strong>Yearly plan:</strong> 30 days free.</li>
+        <li><strong>Monthly plan:</strong> 21 days free.</li>
+      </ul>
+      <p><span id="offerSentence">During the Black Friday Launch Offer,
+      first payments will not be charged before 1 January 2027 if you subscribe
+      while your free 14-day trial is running.</span></p>
+      <p>If you subscribe after your trial has ended, you pay on the day you
+      subscribe. The trial needs no card, and nothing is charged until you
+      choose a plan above.</p>
+      <p>If you made your account before 22 November 2026, your free trial
+      runs to the end of 5 December 2026, even if an earlier trial had
+      ended.</p>
+    </div>
 
   </section>
 </main>

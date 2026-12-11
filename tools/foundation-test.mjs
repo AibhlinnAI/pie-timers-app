@@ -3798,12 +3798,15 @@ for (const [name, html] of Object.entries({ 'pricing.html': PRICING, 'foundation
   check('P19a ' + name + ': no offer date says "Adelaide time", in the text or the scripts',
     !/\(Adelaide time\)|Adelaide time\)/.test(uncommentedPage(html)), (uncommentedPage(html).match(/.{50}Adelaide time.{10}/g)));
 }
-/* P19. The free-time rule, in the owner's words, on both offer pages. */
+/* P19. The free-time rule, in the owner's words, on both offer pages.
+   Since Dec 2026 it is a lead and a two-item list (yearly 30 days,
+   monthly 21 days) so it scans; the facts and the owner's sentence are
+   unchanged. */
 /* The owner's sentence (Mal, 22 Nov 2026), kept whole so the date can
    never be read without its condition: it is for someone who subscribes
    while their free trial is running, and for nobody else. */
 const OWNER_SENTENCE = 'During the Black Friday Launch Offer, first payments will not be charged before 1 January 2027 if you subscribe while your free 14-day trial is running.';
-const FREE_TIME = 'Every new account starts with a 14-day free trial. Subscribe while the free trial is running and you get more free time before your first payment: on a yearly plan you will get your first 30 days free from the day you started your AibhlínnAI account, or 21 days for a monthly plan. ' + OWNER_SENTENCE;
+const FREE_TIME = 'Every new account starts with a 14-day free trial. Subscribe while the free trial is running and you get more free time before your first payment, counted from the day you started your AibhlínnAI account: Yearly plan: 30 days free. Monthly plan: 21 days free. ' + OWNER_SENTENCE;
 const AFTER_TRIAL = 'If you subscribe after your trial has ended, you pay on the day you subscribe.';
 /* The paragraph the owner rejected on 22 Nov 2026 ("I don't like this
    at all, just make sure we get the date right"). It told customers
@@ -3889,15 +3892,16 @@ check('P19 pricing.html: the panel says how long the offer runs',
     /<span data-hide-in-play>Until the end of 31 December 2026/.test(squash(sectionFive)), hiddenInPlay);
   check('P19 terms.html: the paragraph after the offer sentence is the one about who the purchase is made from',
     /you pay on the day you\s+subscribe\.<\/p>\s*<p><strong>Purchases are made from Paddle, not from us\.<\/strong>/.test(terms.replace(/<!--[\s\S]*?-->\s*/g, '')));
+  /* Since 11 Dec 2026 the rule is a lead and a two-item list, so it scans. */
   check('P16 terms.html states the standing rule: 30 days yearly, 21 days monthly, from the day the account was made',
-    termsText.includes('If you subscribe while your trial is still running, your first payment is not taken on the day you subscribe. As standard the charge falls 30 days after the day you made your account on a yearly plan, or 21 days on a monthly plan.'));
+    termsText.includes('If you subscribe while your trial is still running, your first payment is not taken on the day you subscribe. As standard the charge falls: Yearly plan: 30 days after the day you made your account. Monthly plan: 21 days after the day you made your account.'));
   check('P16 ...and that a subscription made after the trial has ended is paid on the day',
     termsText.includes('If you subscribe after your trial has ended, you pay on the day you subscribe.'));
   /* What a Play reader is left with once the marked parts are hidden:
      the terms, and no dated invitation to subscribe. */
   const inPlay = reading(terms.replace(/<(span|p) data-hide-in-play>[\s\S]*?<\/\1>/g, ' '));
   check('P16 ...the rule stays visible in the Play app, the offer and its date do not',
-    inPlay.includes('or 21 days on a monthly plan.') && inPlay.includes('you pay on the day you subscribe.') &&
+    inPlay.includes('Monthly plan: 21 days after the day you made your account.') && inPlay.includes('you pay on the day you subscribe.') &&
     !/2027|Black Friday|Launch Offer|Pay nothing/i.test(inPlay), inPlay.match(/.{40}(2027|Black Friday|Launch Offer).{40}/));
 }
 
@@ -3965,7 +3969,7 @@ for (const [name, html] of Object.entries(OFFER_PAGES)) {
   check('P21 pricing.html: outside the part its script takes down, nothing names the offer or the hook',
     Boolean(panel) && /Black Friday Launch Offer/.test(panel[0]) && /Pay nothing until 2027/.test(panel[0]) &&
     !/Black Friday|Launch Offer|Pay nothing/i.test(without), without.match(/.{40}(Black Friday|Launch Offer|Pay nothing).{40}/i));
-  check('P21 pricing.html: ...and what is left about the first payment is the standing rule', without.includes('or 21 days for a monthly plan. ' + AFTER_TRIAL), without.match(/.{60}If you subscribe after.{40}/));
+  check('P21 pricing.html: ...and what is left about the first payment is the standing rule', without.includes('Monthly plan: 21 days free. ' + AFTER_TRIAL), without.match(/.{60}If you subscribe after.{40}/));
 
   /* foundation.html: the pie script hides the hook and its condition at
      END and rewrites the caption to say the offer is over (P6b). The
