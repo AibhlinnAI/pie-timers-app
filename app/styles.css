@@ -446,14 +446,14 @@ button{ font:inherit; }
     display:flex !important; align-items:center; flex-wrap:wrap; width:100%;
   }
   .topbar-right:has(.aib-signout-btn) .aib-signout-btn{ margin-left:auto; margin-right:-14px; }
-  /* The plan badge or button sits against Sign out, not at the left edge
-     (owner, 25 Nov 2026): the trial's day badge is added to the left of
-     the button, and from the left edge that would push the button along.
-     Lines are packed to the right, so the button and the Premium badge
-     end at the same place in every state, and a Sign out that wraps on a
-     very narrow phone stays on the right. */
-  .topbar-right:has(.aib-signout-btn) .topbar-signin > .aib-signin{ justify-content:flex-end; }
-  .topbar-right:has(.aib-signout-btn) .aib-signin-status-slot ~ .aib-signout-btn{ margin-left:0; }
+  /* The plan badge or button sits at the left edge, Sign out at the right
+     (Mal, 11 Dec 2026, reversing 25 Nov 2026, when the pill sat against
+     Sign out). The AibhlínnAI Premium pill now starts where the eye
+     starts. The trial's day badge, when shown, sits first, so in a trial
+     the offer button starts a little further along. Sign out keeps
+     margin-left:auto from above, so it stays on the right, also when it
+     wraps on a very narrow phone. */
+  .topbar-right:has(.aib-signout-btn) .topbar-signin > .aib-signin{ justify-content:flex-start; }
   .topbar-right:has(.aib-signout-btn) .now{
     flex:1 1 100%; margin-left:0;
     display:flex; flex-direction:row-reverse; flex-wrap:wrap; align-items:baseline;
