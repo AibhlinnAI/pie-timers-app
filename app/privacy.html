@@ -69,6 +69,9 @@
           deploy that, before the cloud turns orange (DEPLOY.md 3.1).
           Never name an analytics vendor on this page:
           the deploy guard greps app/.
+       4. Section 11 describes school and class accounts, which are not
+          built yet (7 Dec 2026). Before they ship, check that section
+          against what was built; see the note at its end.
      ============================================================ -->
 </head>
 <body class="legal-page">
@@ -110,6 +113,9 @@
     <li>You can delete your account from the Settings tab, without asking us. See
     <a href="#delete">Deleting your account</a> below for what is deleted and what
     we keep.</li>
+    <li>Children under 16 cannot have an account. When we offer school and class
+    accounts, students view the timer through them and give us no personal
+    details (see <a href="#children">section 11</a>).</li>
   </ul>
 
   <h2 id="delete">Deleting your account</h2>
@@ -354,10 +360,45 @@
   <a href="https://www.oaic.gov.au/" rel="noopener">Office of the Australian
   Information Commissioner</a>.</p>
 
-  <h2>11. Children</h2>
-  <p>This app is not directed at children under 16. We do not knowingly collect
-  their information. If you believe a child has created an account, tell us and we
-  will delete the account.</p>
+  <h2 id="children">11. Children and schools</h2>
+  <p>Children under 16 cannot have a Pie Timers account, and we do not knowingly
+  collect personal information from them. If you believe a child has created an
+  account, tell us and we will delete the account.</p>
+  <p><strong>School and class accounts.</strong> We do not offer these yet. When we
+  do, this is how they work:</p>
+  <ul>
+    <li>A school uses a school account, and class accounts. School staff set them
+    up and run them. There are no accounts for students.</li>
+    <li>Students, including students under 16, may view the timer through the
+    school or class account: on a classroom screen, or on a school or student
+    device signed in to the class account. Students never sign in with their own
+    details, and we never ask them for their name, email address or anything
+    else about them.</li>
+    <li>For a school or class account we store what sections 3 and 4 describe for
+    any account: the staff email address used to sign in, the schedule,
+    appointments and settings, and any calendar the school connects. It belongs
+    to the school, not to any student.</li>
+    <li>Please keep students' names and other details out of schedules,
+    appointment names and the titles of events in a connected calendar. We store
+    the title, start, end and location of calendar events (section 4), and
+    students can see what is on the screen.</li>
+    <li>Like any website, a device that opens the app sends its IP address and
+    browser details to the services in section 6, and the first-open count in
+    <a href="#counting">section 9</a> works the same way. None of this carries a
+    student's name or account. A school can stop a device being counted by
+    opening the app on it once as <code>pietimers.aibhlinn.ai/#count=off</code>.</li>
+    <li>Everything else on this page applies to schools too: no advertising, no
+    third-party tracking, no data sold, and account data held in Sydney.</li>
+  </ul><!-- School use: Mal's decisions of 7 Dec 2026 (school and class
+  accounts only, run by staff; no accounts for children; no personal
+  information asked of students under 16). The school/class account feature
+  is NOT BUILT as of 7 Dec 2026: the "We do not offer these yet" sentence
+  must stay until it ships. On the day it ships, check every line of this
+  list against what was built (a central school calendar with class
+  calendars on top would change the calendar line and section 4), then take
+  that sentence out and change the date at the top. Not reviewed by a lawyer:
+  the Australian Privacy Principles, the Children's Online Privacy Code and
+  Catholic Education SA's requirements are open questions (PR body). -->
 
   <h2>12. Data breaches</h2>
   <p>If personal information is exposed in a way likely to cause you serious harm,
