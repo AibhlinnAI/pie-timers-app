@@ -583,6 +583,8 @@
       app approval, so it usually still works where a workplace stops apps connecting
       to your calendar. In Google Calendar the address is under <strong>Settings → your calendar → Secret address in iCal format</strong>;
       in Outlook, <strong>Settings → Calendar → Shared calendars → Publish a calendar</strong>.
+      On a work or school Google account the secret address can be missing: see
+      <strong>No secret address?</strong> below.
       Treat that address like a password. Anyone holding a copy can read your calendar.</p>
 
       <p class="status-line" id="calendarMessage" role="status" aria-live="polite"></p>
@@ -591,7 +593,8 @@
         <summary>Where do I find that address?</summary>
         <ul>
           <li><strong>Google Calendar</strong>: on a computer, Settings → your calendar →
-          Integrate calendar → <strong>Secret address in iCal format</strong>.</li>
+          Integrate calendar → <strong>Secret address in iCal format</strong>. Copy it
+          without showing it. If it is not there, see <strong>No secret address?</strong> below.</li>
           <li><strong>Outlook / Microsoft 365</strong>: in a web browser, Settings → Calendar →
           Shared calendars → Publish a calendar → pick the calendar and
           <strong>Can view titles and locations</strong> → Publish → copy the <strong>ICS</strong> link.</li>
@@ -604,6 +607,51 @@
         holding a copy can read that calendar. The address is never shown again once saved, and
         only the sync server can read the value back. You can revoke access at any time from
         your calendar provider, which immediately makes the old address useless.</p>
+      </details>
+
+      <!-- Google Workspace hides the secret address until the
+           organisation's admin allows calendars to be shared outside it.
+           Found on 7 Dec 2026 with a tester on a business domain: the
+           only address left showing was the public one, which a private
+           calendar refuses ("The calendar server replied 401"). -->
+      <details class="help" id="calendarWorkspaceHelp" hidden>
+        <summary>No secret address in Google Calendar?</summary>
+        <p>If your Google address does not end in @gmail.com, it is probably a
+        <strong>Google Workspace</strong> account: one run by a school, workplace
+        or business. Workspace hides the secret address until the organisation's
+        admin allows calendars to be shared outside it. Nothing is wrong with your
+        calendar or with Pie Timers.</p>
+        <p>If Pie Timers said <strong>"That calendar refused the link"</strong> or
+        <strong>"The calendar server replied 401"</strong>, you most likely pasted the
+        <strong>public</strong> address. Use the secret one.</p>
+
+        <p><strong>If someone else looks after your Google accounts</strong>
+        (a school's IT team, for example), ask them to change the setting below.
+        You can send them this:</p>
+        <blockquote>Please allow external sharing for my primary calendar: in the
+        Google Admin console, Apps → Google Workspace → Calendar → Sharing settings →
+        External sharing options for primary calendars → "Share all information, but
+        outsiders cannot change calendars". It can be applied to my organisational
+        unit only. It makes no calendar public; it lets me use my calendar's secret
+        iCal address with a read-only app.</blockquote>
+
+        <p><strong>If you are the admin</strong> (for example, you run your own
+        business domain):</p>
+        <ol>
+          <li>On a computer, sign in to <strong>admin.google.com</strong> with your admin account.</li>
+          <li>Go to <strong>Apps → Google Workspace → Calendar → Sharing settings</strong>.</li>
+          <li>Under <strong>External sharing options for primary calendars</strong>, choose
+          <strong>Share all information, but outsiders cannot change calendars</strong>, then Save.</li>
+          <li>Back in Google Calendar, open Settings → your calendar → Integrate calendar
+          and refresh the page. <strong>Secret address in iCal format</strong> now shows.
+          If it does not, wait and try again later: Google says admin changes can take
+          up to 24 hours.</li>
+          <li>Copy the address (no need to show it) and paste it into Calendar sync here.</li>
+        </ol>
+
+        <p class="notice notice--info">This setting does not make any calendar public.
+        It only sets the most that people in your organisation are allowed to share.
+        Every calendar stays private unless its owner chooses to share it.</p>
       </details>
     </section>
 
@@ -1226,6 +1274,6 @@
 <script src="notify.js?v=144"></script>
 <script src="sync.js?v=143"></script>
 <script src="qrcode.js"></script>
-<script src="app.js?v=149"></script>
+<script src="app.js?v=150"></script>
 </body>
 </html>
