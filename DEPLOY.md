@@ -757,6 +757,11 @@ week of January:
       line to a subscription in Paddle by its time. What to do with that
       subscription (leave it, or cancel it in Paddle and write to the
       customer) is your call.
+- [ ] Search it for "event not written over the current subscription".
+      Not a fault, and nothing to do for one: an event arrived late, or
+      an old plan ended after its owner had bought a new one, and the
+      account's row was left alone. Many for the same few minutes are
+      worth matching to a subscription in Paddle by their time.
 - [ ] Search it for "First payment later than the rule: by N hours". A day
       or two is a checkout left open, and there is nothing to do. So is a
       trial you extended by hand. Many days, on an account whose trial

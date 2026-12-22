@@ -912,7 +912,7 @@ async function purchase({ account, bought, interval, shown, periodEnds, trialDay
       check(T + 'arrives as a paid subscription, not a trialing one', r.status === 200 && row.status === 'active' && row.current_period_end === renews, row);
       check(T + 'its payment date is NOT moved: nothing is sent to Paddle', patches().length === 0, keys());
       check(T + 'the row is not rewritten and the account\'s creation date is not even looked up',
-        extensions().length === 0 && !calls.some((c) => c.method === 'GET' && c.path === '/rest/v1/subscriptions'), keys());
+        extensions().length === 0 && !calls.some((c) => c.method === 'GET' && c.path === '/rest/v1/subscriptions' && c.url.includes('created_at')), keys());
       check(T + 'the event is recorded and Premium runs to the end of the period paid for',
         recorded().length === 1 && grants().length === 3 && grants().every((g) => JSON.parse(g.body).p_expires_at === renews), keys());
       check(T + 'no "Could not defer" line', !logs.join('\n').includes('Could not defer first charge'), logs);
@@ -1506,6 +1506,90 @@ const LATER_THAN_RULE = 'First payment later than the rule';
   check('W29 it changes no date: the rule and the move are given nothing from it',
     !/ownTrial/.test((code.match(/async function deferFirstCharge\([\s\S]*?\n\}/) || ['ownTrial'])[0]) &&
     !/ownTrial/.test((code.match(/function firstChargeAt\([\s\S]*?\n\}/) || ['ownTrial'])[0]));
+}
+
+/* W30: one row per account, more than one subscription, and events that
+   arrive in any order. A small in-memory row stands in for the database,
+   so each case is judged by what the row says at the end. */
+{
+  const OLD = 'sub_test_old';
+  const NEW = 'sub_test_new';
+  const NOW = at('2027-02-10T00:00:05Z');
+  const NOT_WRITTEN = 'event not written over the current subscription';
+  const world = (row, over = {}) => {
+    const state = { row };
+    webhookRoute({
+      account: () => reply(200, state.row ? [{ created_at: '2026-11-25T00:00:00Z', plan: 'monthly', complimentary: false, ...state.row }] : []),
+      upsert: (c) => { state.row = { ...(state.row || {}), ...JSON.parse(c.body) }; return reply(201); },
+      extend: (c) => { state.row = { ...state.row, ...JSON.parse(c.body) }; return reply(204); },
+      ...over,
+    });
+    return state;
+  };
+  let n = 0;
+  const say = (type, id, status, ends, more = {}) => deliver(createdEvent({
+    event_id: 'evt_test_order_' + (++n), event_type: 'subscription.' + type, occurred_at: '2027-02-10T00:00:00Z',
+    data: { id, status, created_at: '2027-02-01T00:00:00Z', next_billed_at: ends, current_billing_period: ends ? { ends_at: ends } : null, ...more },
+  }), { now: NOW });
+  const END_OLD = '2027-02-20T00:00:00Z';
+  const END_NEW = '2027-03-10T00:00:00Z';
+  const old = { paddle_subscription_id: OLD, status: 'active', current_period_end: END_OLD, cancel_at_period_end: true };
+  const fresh = { paddle_subscription_id: NEW, status: 'active', current_period_end: END_NEW, cancel_at_period_end: false };
+  const same = (row, want) => Object.keys(want).every((k) => row[k] === want[k]);
+
+  // The whole story, start to finish: set to end, bought again, the old plan ends.
+  let w = world({ ...old });
+  await say('created', NEW, 'active', END_NEW);
+  check('W30 buying again while the old plan is set to end puts the new plan on the row', same(w.row, fresh) && claims().length === 1 && grants().length === 3, w.row);
+  for (const type of ['updated', 'canceled']) {
+    const r = await say(type, OLD, 'canceled', null);
+    check('W30 the old plan ending (' + type + ') leaves the new plan on the row', same(w.row, fresh) && upserts().length === 0 && grants().length === 0, w.row);
+    check('W30 ...answers 200, is recorded, and the log line names nobody',
+      r.status === 200 && recorded().length === 1 && logs.join('\n').includes(NOT_WRITTEN) && ![USER_ID, OLD, NEW].some((id) => logs.join('\n').includes(id)), logs);
+  }
+  await say('updated', OLD, 'active', END_OLD);
+  check('W30 other late news of the old plan leaves the new one alone', same(w.row, fresh) && grants().length === 0, w.row);
+  await say('updated', NEW, 'active', '2027-04-10T00:00:00Z');
+  check('W30 the new plan still renews', w.row.current_period_end === '2027-04-10T00:00:00Z' && grants().length === 3, w.row);
+  await say('canceled', NEW, 'canceled', null);
+  check('W30 ...and can still be cancelled', w.row.status === 'canceled' && w.row.paddle_subscription_id === NEW, w.row);
+
+  // Cancelled is final for that subscription.
+  for (const [type, status] of [['updated', 'trialing'], ['updated', 'active'], ['created', 'trialing']]) {
+    w = world({ paddle_subscription_id: OLD, status: 'canceled', current_period_end: null });
+    const r = await say(type, OLD, status, END_NEW);
+    check('W30 a late ' + type + ' (' + status + ') does not undo a cancellation',
+      w.row.status === 'canceled' && r.status === 200 && upserts().length === 0 && grants().length === 0 && patches().length === 0 && recorded().length === 1, { row: w.row, keys: keys() });
+    check('W30 ...and only a purchase makes a Foundation claim', claims().length === (type === 'created' ? 1 : 0), keys());
+  }
+  w = world({ paddle_subscription_id: OLD, status: 'canceled', current_period_end: null }, { claim: () => reply(500, {}) });
+  let r = await say('created', OLD, 'trialing', END_NEW);
+  check('W30 a late purchase whose Foundation claim fails is a 500 that Paddle retries', r.status === 500 && recorded().length === 0 && w.row.status === 'canceled', r);
+
+  // What must still be written.
+  w = world({ paddle_subscription_id: OLD, status: 'canceled', current_period_end: null });
+  await say('created', NEW, 'active', END_NEW);
+  check('W30 someone who cancelled and came back gets Premium', same(w.row, fresh), w.row);
+  w = world({ paddle_subscription_id: NEW, status: 'canceled', current_period_end: null });
+  await say('updated', OLD, 'active', END_OLD);
+  check('W30 a subscription still running is written over a cancelled one', w.row.paddle_subscription_id === OLD && w.row.status === 'active', w.row);
+  w = world({ ...old, current_period_end: '2027-02-01T00:00:00Z' });
+  await say('updated', NEW, 'active', END_NEW);
+  check('W30 a subscription is written over one whose period is over', same(w.row, fresh), w.row);
+  w = world({ paddle_subscription_id: null, plan: 'trial', status: 'trialing', current_period_end: END_OLD });
+  await say('updated', NEW, 'active', END_NEW);
+  check('W30 the account\'s own free trial never blocks a subscription', same(w.row, fresh), w.row);
+  w = world({ ...fresh });
+  await say('updated', NEW, 'active', END_NEW, { scheduled_change: { action: 'cancel' } });
+  check('W30 a plan set to end keeps Premium to its end date', w.row.cancel_at_period_end === true && w.row.status === 'active' && w.row.current_period_end === END_NEW, w.row);
+
+  // The row cannot be read.
+  w = world({ ...fresh }, { account: () => reply(500, {}) });
+  r = await say('canceled', OLD, 'canceled', null);
+  check('W30 a cancellation is not written blind: 500, nothing written, Paddle retries', r.status === 500 && upserts().length === 0 && recorded().length === 0, keys());
+  w = world(null, { account: () => reply(500, {}) });
+  r = await say('created', NEW, 'active', END_NEW);
+  check('W30 a purchase is written all the same', r.status === 200 && same(w.row, fresh) && recorded().length === 1, r);
 }
 
 /* ───────────────── Part C: create-checkout, run for real ─────────────────
