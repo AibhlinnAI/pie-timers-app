@@ -24,6 +24,12 @@
       done and then thrown before the event is recorded, so Paddle
       retries. Never swallow it: a move that silently did not happen is
       a customer charged on a date earlier than the pages promised.
+   5. An account has one row, and an account can have had more than one
+      Paddle subscription. Paddle does not promise to deliver events in
+      order. So the row is read before it is written, and an event that
+      would undo a cancellation, or that is about a subscription the
+      account has since replaced, writes nothing to it. See
+      supersededBy().
    ============================================================ */
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -576,6 +582,71 @@ function planFromInterval(interval: string | undefined) {
   return null;
 }
 
+/* ─────────────────── Is this event still the latest word? ───────────────────
+   What the account's row says before this event is written over it.
+   Null when there is no row, or no row this can read. */
+type StandingRow = {
+  paddle_subscription_id?: string | null;
+  status?: string | null;
+  current_period_end?: string | null;
+};
+async function standingRow(userId: string, isCreation: boolean): Promise<StandingRow | null> {
+  try {
+    const response = await rest(
+      `/subscriptions?user_id=eq.${userId}&select=paddle_subscription_id,status,current_period_end`,
+    );
+    if (!response.ok) throw new Error(`current subscription lookup failed: ${response.status}`);
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows[0] ?? null : null;
+  } catch (error) {
+    /* A new purchase is written even when the row cannot be read:
+       Premium is never held back by a lookup. Any other event can wait
+       for Paddle to send it again, and must, because writing it blind
+       is the fault this check is here to stop. */
+    if (isCreation) return null;
+    throw error;
+  }
+}
+
+/* Why this event must not be written over the row, or null when it may.
+
+   1. The same subscription, already cancelled. Paddle cannot reinstate
+      a cancelled subscription, so anything else said about it is an
+      older event arriving late.
+   2. A cancellation of a DIFFERENT subscription from the one on the
+      row, while the row's own is not cancelled. Someone whose plan is
+      set to end may buy a new one before it does (billing.js). The old
+      plan's cancellation then arrives after the new purchase, and
+      written over the row it would take Premium from someone who is
+      paying.
+   3. Any other news of a different subscription, while the row's own is
+      running. Only subscription.created puts a new subscription on a
+      row that already has a running one.
+
+   When the row's own subscription is cancelled, or its period is over,
+   another subscription that is running is written as usual.
+
+   Not covered: two events about the same running subscription arriving
+   in the wrong order. The older one is still written. */
+function supersededBy(
+  row: StandingRow | null, subscriptionId: string | null, status: string, isCreation: boolean,
+): string | null {
+  const standing = row?.paddle_subscription_id;
+  if (!standing || !subscriptionId) return null;
+  if (standing === subscriptionId) {
+    return row!.status === "canceled" && status !== "canceled"
+      ? "this subscription is already cancelled"
+      : null;
+  }
+  if (status === "canceled") {
+    return row!.status === "canceled" ? null : "the account has another subscription";
+  }
+  const ends = row!.current_period_end;
+  const running = ["active", "trialing", "past_due"].includes(String(row!.status)) &&
+    (!ends || Date.parse(ends) > Date.now());
+  return running && !isCreation ? "the account has another subscription" : null;
+}
+
 /* ─────────────────────────── Foundation ───────────────────────────
    Foundation is a price lock with 100 places, for the first 100 people
    to subscribe from 22 Nov 2026 to the end of 31 Dec 2026 (noon UTC on 1 Jan 2027).
@@ -862,6 +933,27 @@ Deno.serve(async (request) => {
       ? "canceled"
       : String(data?.status ?? "active");
 
+    const isCreation = eventType === "subscription.created" && Boolean(data?.id);
+    const subscribedAt = isCreation ? purchasedAt(data, event) : null;
+    const superseded = supersededBy(
+      await standingRow(userId, isCreation), data?.id ?? null, status, isCreation,
+    );
+    if (superseded) {
+      /* No row, no grants and no date change. A Foundation place is still
+         claimed for a purchase whose first delivery failed: the claim is
+         decided by when the purchase was made, and a cancellation has
+         never taken a place away. A failure throws, so Paddle retries. */
+      let foundation: unknown = null;
+      if (isCreation) {
+        if (!subscribedAt) throw new Error("subscription.created carries no usable created_at");
+        foundation = await claimFoundationPlace(userId, String(data.id), subscribedAt, planFromInterval(interval));
+      }
+      // No account id and no subscription id.
+      console.warn(`event not written over the current subscription: ${eventType}, ${superseded}`);
+      await recordEvent(eventId, eventType, userId, event);
+      return Response.json({ ok: true, superseded, foundation }, { headers: corsHeaders });
+    }
+
     /* Read now, before the row below is written over: was the account in
        its own free trial when this was bought? Only for a new
        subscription that arrived with a free period, only for a log
@@ -900,8 +992,6 @@ Deno.serve(async (request) => {
        subscription.updated or .canceled: renewals and this function's
        own date change produce those, and a cancellation writes nothing
        to Foundation. */
-    const isCreation = eventType === "subscription.created" && Boolean(data?.id);
-    const subscribedAt = isCreation ? purchasedAt(data, event) : null;
     let foundation: unknown = null;
     let foundationError: unknown = null;
     if (isCreation) {
