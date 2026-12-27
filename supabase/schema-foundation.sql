@@ -7,17 +7,17 @@
 -- Paddle keeps retrying.
 --
 -- Foundation is a price lock with 100 places: the first 100 people
--- to subscribe from 22 Nov 2026 to the end of 31 Dec 2026 (in the
--- last time zone on Earth: noon UTC on 1 Jan 2027). Subscriber 101 still subscribes at the same price, without
--- the lock. Nothing here ever blocks a purchase. This file is what
+-- to subscribe from 22 Nov 2026. There is no closing date: Foundation
+-- stays open until all 100 places are taken. Subscriber 101 still
+-- subscribes at the same price, without the lock. Nothing here ever blocks a purchase. This file is what
 -- makes 100 mean 100.
 --
--- The close was first the end of 5 Dec 2026. Mal moved it to the end
--- of 31 Dec 2026 on 22 Nov 2026. The closing instant is written into
--- the two function bodies below, and both are "create or replace", so
--- running this file again is what moves a database that still has the
--- old close. No row is touched. Check afterwards with
--- supabase/test-foundation.sql: its step 5 fails on the old close.
+-- Foundation had a closing date until 27 Dec 2026, when Mal took it
+-- off. The old close was written into the two function bodies below,
+-- and both are "create or replace", so running this file again is what
+-- opens a database that still has it. No row is touched. Check
+-- afterwards with supabase/test-foundation.sql: its steps 2 and 5 fail
+-- on a database that still closes by date.
 --
 -- The cap is a property of the table, not of any code. place is
 -- unique and must be 1 to 100, so a 101st place cannot be stored by
@@ -42,14 +42,10 @@
 -- Foundation is open.
 --
 -- The opening instant below is the 22 Nov boundary in trial_length()
--- (schema-access-codes.sql). The closing instant must match
--- FOUNDATION_CLOSES in app/pricing.html and app/foundation.html, the
--- pie on foundation.html, and the copy on those pages. If one moves,
--- move all of them. tools/foundation-test.mjs compares them.
--- paddle-webhook holds neither instant: it passes on when the
--- subscription was made and this file judges it. The close is NOT the
--- end of 5 Dec 2026 in trial_length(): that one is only the finish
--- line of the free trial for accounts made before 22 Nov.
+-- (schema-access-codes.sql). paddle-webhook does not hold it: that
+-- function passes on when the subscription was made and this file
+-- judges it. The Black Friday Launch Offer's own close, the end of
+-- 31 Dec 2026, is on the pages only and has nothing to do with places.
 -- ============================================================
 
 create table if not exists public.foundation_claims (
@@ -73,7 +69,7 @@ create table if not exists public.foundation_claims (
   plan          text check (plan in ('monthly', 'annual')),
 
   -- Paddle's own created_at for the subscription. This instant, not
-  -- the time the webhook arrived, is judged against the closing date.
+  -- the time the webhook arrived, is judged against the opening date.
   subscribed_at timestamptz,
 
   -- When this row was written. Places were given in this order.
@@ -104,7 +100,7 @@ revoke all on table public.foundation_claims from anon, authenticated, service_r
 --      nothing and never takes a second place. A member's second
 --      subscription is told the lock was lost; it is not given the
 --      old place again and does not take a new one.
---   3. The closing date is judged on p_subscribed_at, which the
+--   3. The opening date is judged on p_subscribed_at, which the
 --      webhook takes from Paddle's signed payload, so a delivery
 --      that arrives late is judged as of the purchase.
 --   4. Even with all of the above removed, the table's own
@@ -116,7 +112,7 @@ revoke all on table public.foundation_claims from anon, authenticated, service_r
 --        later subscription: the place was earned by a different one
 --   {"member": false, "reason": "full"}               all 100 taken
 --   {"member": false, "reason": "complimentary"}
---   {"member": false, "reason": "outside_window"}     no row is kept
+--   {"member": false, "reason": "outside_window"}     made before opening; no row is kept
 --   {"member": false, "reason": "no_place", "already": true}   withheld or withdrawn
 create or replace function public.claim_foundation_place(
   p_user_id         uuid,
@@ -131,11 +127,9 @@ set search_path = public
 set lock_timeout = '5s'
 as $$
 declare
-  -- Open from the start of 22 Nov 2026 in Adelaide (+10:30) to the
-  -- end of 31 Dec 2026 in the last time zone on Earth (UTC-12), which
-  -- is noon UTC on 1 Jan 2027: the same instant as the first payment.
+  -- Open from the start of 22 Nov 2026 in Adelaide (+10:30), with no
+  -- closing date: only the 100th place closes Foundation.
   c_opens  constant timestamptz := timestamptz '2026-11-22 00:00:00+10:30';
-  c_closes constant timestamptz := timestamptz '2027-01-01 12:00:00+00:00';
   v_row    public.foundation_claims;
   v_place  smallint;
   v_plan   text := case when p_plan in ('monthly', 'annual') then p_plan end;
@@ -165,9 +159,9 @@ begin
                      then v_row.note else 'no_place' end);
   end if;
 
-  -- Outside the window: not a Foundation subscription. No row, or
-  -- every subscriber for ever after would add one.
-  if p_subscribed_at < c_opens or p_subscribed_at >= c_closes then
+  -- Made before Foundation opened: not a Foundation subscription. No
+  -- row is kept.
+  if p_subscribed_at < c_opens then
     return jsonb_build_object('member', false, 'reason', 'outside_window');
   end if;
 
@@ -223,7 +217,6 @@ as $$
   select jsonb_build_object(
     'places_left', greatest(0, 100 - taken.n),
     'open', now() >= timestamptz '2026-11-22 00:00:00+10:30'
-        and now() <  timestamptz '2027-01-01 12:00:00+00:00'
         and taken.n < 100
   )
   from (select count(place)::int as n from public.foundation_claims) as taken;
@@ -248,7 +241,7 @@ notify pgrst, 'reload schema';
 --   has_function_privilege('anon', 'public.foundation_status()', 'execute')    as anon_status,
 --   (select relrowsecurity from pg_class where oid = 'public.foundation_claims'::regclass) as rls_on;
 --
--- Expect {"open": true, "places_left": 100} on a fresh run inside the window:
+-- Expect {"open": true, "places_left": 100} on a fresh run:
 -- select public.foundation_status();
 
 
@@ -286,7 +279,7 @@ notify pgrst, 'reload schema';
 --  where f.place is null
 --  order by (f.note = 'full') desc, f.claimed_at, f.id;
 --
--- Subscriptions made inside the window that have no decision. Expect
+-- Subscriptions made since opening that have no decision. Expect
 -- no rows. A row here is a claim that never happened: run the
 -- catch-up at the end of this file.
 -- select distinct on (e.payload->'data'->>'id')
@@ -296,7 +289,6 @@ notify pgrst, 'reload schema';
 --  where e.event_type like 'subscription.%'
 --    and e.user_id is not null
 --    and (e.payload->'data'->>'created_at')::timestamptz >= timestamptz '2026-11-22 00:00:00+10:30'
---    and (e.payload->'data'->>'created_at')::timestamptz <  timestamptz '2027-01-01 12:00:00+00:00'
 --    and not exists (select 1 from public.foundation_claims f where f.user_id = e.user_id)
 --  order by e.payload->'data'->>'id', e.received_at;
 
@@ -344,7 +336,7 @@ notify pgrst, 'reload schema';
 --    "no decision" query above returns a row ──
 -- Replays every known subscription through the same function, in
 -- Paddle's order. Safe to repeat: an account already decided gets the
--- same answer, and a subscription outside the window gets no row. On
+-- same answer, and a subscription made before opening gets no row. On
 -- 22 Nov 2026 it should give no new place, because nobody had
 -- subscribed.
 --

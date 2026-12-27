@@ -75,12 +75,13 @@ an email the inbox agent had sorted more than two hours earlier.
   button carries the hook only for an account whose own trial is running,
   before `OFFER_CLOSES` in that file, and links to the Premium site
   (`CT.premiumSiteUrl`; `pricing.html` only when that is emptied), where
-  the condition is written. `OFFER_CLOSES` is a copy of
-  `FOUNDATION_CLOSES` and moves with the other launch dates;
+  the condition is written. `OFFER_CLOSES` is the same
+  instant as `OFFER_CLOSES` on `pricing.html` and moves with the other launch dates;
   `tools/foundation-test.mjs` (P6) fails if the two differ.
 - **Two dates end two different things. Do not mix them up.**
   - **The end of 31 Dec 2026** (the instant `2027-01-01T12:00Z`) ends
-    the offer. Foundation closes then, or sooner if all 100 places go. The
+    the offer. **Foundation does not close then** (Mal, 27 Dec 2026: "first
+    100, no time limit"): only the 100th place closes Foundation. The
     hook comes off the pages then, and the aibhlinn.ai advert comes down.
     Both happen without anyone doing anything (see "Nothing in this repo
     has to be taken down by hand" below).
@@ -98,7 +99,7 @@ an email the inbox agent had sorted more than two hours earlier.
     finish line, even if an earlier trial had ended (`trial_length()`,
     and `supabase/relaunch-2026-11.sql` for the accounts that already
     existed, which is only true once Mal has run it: check before saying
-    so). It is not the offer's close, not Foundation's close and not a
+    so). It is not the offer's close and not a
     subscribe-by date. From 22 Nov every new account gets the standard
     14 days from signup, for ever.
 - **The first-payment rule is permanent and has no cut-off date.**
@@ -317,10 +318,10 @@ an email the inbox agent had sorted more than two hours earlier.
   `paddle-webhook`**, which is only true once Mal has run the SQL and
   deployed the function: check before saying so
   (`select public.foundation_status();`). Until then nothing stops
-  subscriber 101. The closing instant is written into the SQL functions,
-  so a database that ran the file while it still said 5 December closes
-  Foundation on 5 December until the file is run again. Step 5 of
-  `supabase/test-foundation.sql` fails on the old close.
+  subscriber 101. Until 27 Dec 2026 a closing instant was written into the SQL
+  functions, so a database that ran the older file still closes
+  Foundation at `2027-01-01T12:00Z` until the file is run again. Steps 2
+  and 5 of `supabase/test-foundation.sql` fail on such a database.
 - **Pie Timers is public on Google Play, since 22 Nov 2026** (release 7,
   1.0.6). Closed testing came before it. Older notes that say it has not
   launched, or that its Play page is a 404, are out of date.
@@ -334,12 +335,11 @@ an email the inbox agent had sorted more than two hours earlier.
   been deployed, and the gap was invisible from the repo.
 - **The launch dates live in several places.** If one moves, move all of
   them, and bump `CACHE` in `app/sw.js`.
-  - The 31 Dec close (`2027-01-01T12:00Z`): `claim_foundation_place()`
-    and `foundation_status()` in `supabase/schema-foundation.sql`, and the
-    rehearsal in `supabase/test-foundation.sql`; `FOUNDATION_CLOSES` in the
-    status block on `app/pricing.html` and `app/foundation.html`, which
-    also takes the offer panel down on `pricing.html`; `END` in the pie
-    script on `app/foundation.html`; and the copy on those two pages.
+  - The launch offer's 31 Dec close (`2027-01-01T12:00Z`): `OFFER_CLOSES`
+    in `app/pricing.html`, which takes the offer panel down, and in
+    `app/identity-bridge.js`; `END` in the pie script on
+    `app/foundation.html`; and the copy on those two pages. Foundation has
+    no closing date, so none belongs in the SQL or the status block.
   - The first-payment rule: `LAUNCH_FIRST_CHARGE`, `FREE_DAYS_YEARLY` and
     `FREE_DAYS_MONTHLY` in `supabase/functions/paddle-webhook/index.ts`
     (it holds no closing date any more: `LAUNCH_OFFER_END` is gone), and
@@ -367,7 +367,7 @@ an email the inbox agent had sorted more than two hours earlier.
     carry the offer's wording and an `OFFER_CLOSES` of their own, and
     must move with the rest. So must its `foundation.html` and
     `foundation.js`, which carry the Foundation page's wording and the
-    pie's `START` and `END` and `FOUNDATION_CLOSES`. That site calls this repo's `signin` and
+    pie's `START` and `END`. That site calls this repo's `signin` and
     `create-checkout` functions, which is why both read a list of
     allowed sites (`ALLOWED_ORIGINS`, with the older `ALLOWED_ORIGIN`
     still counted; `tools/origin-test.mjs` pins the behaviour).
@@ -382,8 +382,7 @@ an email the inbox agent had sorted more than two hours earlier.
   address, `pietimers.aibhlinn.ai/foundation.html`, is in the launch
   emails and in the LinkedIn, Instagram and Discord posts of 26 Nov
   2026. The wording is the same in both files, so **change one and
-  change the other**, and the dates in `foundation.js` (`START`, `END`,
-  `FOUNDATION_CLOSES`) are on the "launch dates live in several places"
+  change the other**, and the dates in `foundation.js` (`START`, `END`) are on the "launch dates live in several places"
   list. `tools/foundation-test.mjs` still pins the copy here, and its H5
   checks pin the redirect; nothing tests the Premium site's copy. To
   bring the page back here: set `FOUNDATION_PAGE` to `''` in the head of
@@ -422,7 +421,7 @@ an email the inbox agent had sorted more than two hours earlier.
   person, that day as any other: `DEPLOY.md` 5.6 has the ticks for before
   he goes away. Never say "nothing needs a person on 1 January".
   - `app/pricing.html`: the offer's name, hook and condition sit in
-    `#offerDates`, which `renderOfferDates()` hides at `FOUNDATION_CLOSES`.
+    `#offerDates`, which `renderOfferDates()` hides at `OFFER_CLOSES`.
   - `app/foundation.html`: the pie script hides the hook and its condition
     at `END` and the caption becomes "The offer ran to the end of 31 December 2026 and is
     now over." Both pages also hide `#offerSentence` then: the
@@ -436,8 +435,8 @@ an email the inbox agent had sorted more than two hours earlier.
     itself: "Until the end of 31 December 2026 the Black
     Friday Launch Offer applies: ...". It stays true after that day and
     can stay where it is. Never reword it to "the offer running now".
-  - Foundation closes in the database, and the first-payment rule has no
-    cut-off.
+  - Foundation closes in the database when the 100th place goes, on no
+    date, and the first-payment rule has no cut-off.
   - `tools/foundation-test.mjs` pins all of this (P20, P21). The pages can
     be tidied whenever someone next works on them; no date forces it.
   - The aibhlinn.ai advert retires itself too, in its own repo (above).
@@ -445,7 +444,8 @@ an email the inbox agent had sorted more than two hours earlier.
     GitHub switches scheduled workflows off in a repo with no commits for
     60 days: check before saying it will run.
 - **Foundation is a price lock, not a trial.** A$2.90/month or A$19/year, 100
-  places, closing at the end of 31 December 2026 or when full.
+  places, with no closing date: open until all 100 are taken (Mal,
+  27 Dec 2026; the close was the end of 31 December 2026 before that).
   Separate from trial length. Never describe it by contrast with paying
   nothing.
 - **Foundation's 100 is held by the database.**

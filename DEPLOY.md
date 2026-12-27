@@ -512,8 +512,11 @@ on 1 January in Adelaide, so most Australian offer subscribers will be shown
 Paddle's documentation and run against stubs; Test A is the first real look.
 
 **The terms were revised on 22 Nov 2026, and two things here changed with
-them.** Foundation first closed at the end of 5 Dec 2026. It now closes at
-the end of 31 Dec 2026 in the last time zone on Earth, the instant
+them.** **Foundation has had no closing date since 27 Dec 2026** (Mal): run
+`schema-foundation.sql` again, then `test-foundation.sql`, whose steps 2 and 5
+fail on a database that still closes by date. The rest of this paragraph is
+the history before that. Foundation first closed at the end of 5 Dec 2026. It
+then closed at the end of 31 Dec 2026 in the last time zone on Earth, the instant
 `2027-01-01T12:00Z` (10:30 pm on 1 Jan in Adelaide, the same instant as the
 first payment), or when all 100 places are taken. It was Adelaide midnight
 for a few hours on 22 Nov; the owner moved it so the pages need no
@@ -691,7 +694,8 @@ and the function still uses the old rule, whatever the pages say. The end of
 on `pricing.html` and the hook on `foundation.html` are taken down by their
 own scripts at the closing instant. The descriptions of both pages carry no
 offer and no date. The offer sentence in `terms.html` opens with the day the
-offer ends, so it stays true afterwards. Foundation closes in the database.
+offer ends, so it stays true afterwards. Foundation has no closing date: the
+database closes it when the 100th place goes.
 The first-payment rule has no cut-off.
 
 **One thing still needs eyes, on that day and every other: a 500 from
