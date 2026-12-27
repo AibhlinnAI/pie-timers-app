@@ -123,8 +123,7 @@
   subscription.</p>
   <p>There are <strong>100 Foundation places</strong> available to the first
   100 subscribers, locking in their subscription costs at the current rates.
-  Foundation closes at the end of <strong>31 December 2026</strong>, or
-  sooner if all 100 places are taken.</p>
+  Foundation stays open until all 100 places are taken.</p>
   <p id="foundationState" role="status" aria-live="polite" hidden></p>
   <p>Prices are in Australian dollars and include GST or VAT. In some countries,
   such as Canada, sales tax is added at checkout. Checkout shows the final
@@ -135,7 +134,7 @@
   <h2>What membership means</h2>
   <ul>
     <li><strong>Membership is a paid subscription.</strong> You pay the same price as
-    anyone who subscribes at launch. The difference is that yours stays
+    anyone who subscribes at the same time. The difference is that yours stays
     there.</li>
     <li><strong>Membership is tied to your account, not your device.</strong> Sign in
     with the same email address on another device and your subscription comes
@@ -150,8 +149,7 @@
   </ul>
 
   <h2>Who can join</h2>
-  <p>AibhlínnAI's first 100 subscribers before the end of 31 December
-  2026.</p>
+  <p>AibhlínnAI's first 100 subscribers.</p>
   <p>A place is given when your subscription is recorded, in the order
   subscriptions are recorded. The number of places shown on this page can be a
   moment behind. If the last place goes while you are checking out, you still
@@ -218,8 +216,8 @@
      offer was reset on 22 Nov 2026, the day Pie Timers went public on
      Google Play: it runs from the start of 22 November 2026 to the end
      of 31 December 2026, 40 days. (It first ran to the end of
-     5 December; Mal moved the close on 22 Nov 2026.) END is also the
-     instant Foundation closes, FOUNDATION_CLOSES in the next script.
+     5 December; Mal moved the close on 22 Nov 2026.) END is the
+     launch offer's close only: Foundation has no closing date.
      The instants are fixed in UTC, so the result does not depend on the
      phone's own time zone. START is Adelaide midnight (+10:30). END is
      noon UTC on 1 January 2027, the end of 31 December in the last
@@ -299,7 +297,6 @@
        One request, to the one function the public may call. It sends
        nothing about the visitor and never a session. Anything but a
        well-formed answer is null, and null never shows a number. */
-    var FOUNDATION_CLOSES = Date.UTC(2027, 0, 1, 12, 0); // end of 31 Dec 2026 at UTC-12
     function readFoundation(waitMs) {
       var cfg = (window.CT && window.CT.config) || {};
       if (!cfg.isConfigured || !window.fetch) return Promise.resolve(null);
@@ -325,13 +322,13 @@
         .catch(function () { return null; })
         .then(function (s) { if (timer) clearTimeout(timer); return s; });
     }
-    /* 'open' | 'full' | 'closed' | 'unknown'. Zero left is never 'open',
-       and nothing is 'open' once this device's clock is past the closing
-       instant, whatever the server said. The clock can only close. */
-    function foundationState(s, now) {
-      if (!s) return now >= FOUNDATION_CLOSES ? 'closed' : 'unknown';
+    /* 'open' | 'full' | 'closed' | 'unknown'. Zero left is never 'open'.
+       Foundation has no closing date (Mal, 27 Dec 2026): places run out,
+       time does not, so no clock is read here. */
+    function foundationState(s) {
+      if (!s) return 'unknown';
       if (s.left === 0) return 'full';
-      if (!s.open || now >= FOUNDATION_CLOSES) return 'closed';
+      if (!s.open) return 'closed';
       return 'open';
     }
     /* foundation-status:end */
@@ -352,13 +349,13 @@
     }
 
     function render(s) {
-      var state = foundationState(s, Date.now());
+      var state = foundationState(s);
       if (state === 'open') {
         show(s.left + ' of 100 places ' + (s.left === 1 ? 'is' : 'are') + ' left.');
       } else if (state === 'full') {
         show('Foundation is full. All 100 places have been taken. You can still subscribe at the same price, without the price lock.', true);
       } else if (state === 'closed') {
-        show('Foundation ran to the end of 31 December 2026 and is now closed.');
+        show('Foundation is closed.');
       } else {
         line.hidden = true;
       }

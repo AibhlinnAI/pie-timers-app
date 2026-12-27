@@ -119,8 +119,9 @@
      free trial is running and the first payment is taken from
      1 January 2027. It has no subscribe-by date (Mal, 22 Nov 2026).
      Foundation is 100 places with a price lock, counted by the
-     database (supabase/schema-foundation.sql). Both come down at the
-     end of 31 December 2026 in the last time zone (FOUNDATION_CLOSES). A full
+     database (supabase/schema-foundation.sql). The hook comes down at the
+     end of 31 December 2026 in the last time zone (OFFER_CLOSES).
+     Foundation has no closing date and stays until the places go. A full
      Foundation does not end the hook, so "Pay nothing until 2027"
      always sits outside #foundationLine and beside its "subscribe
      while your free trial is running" wording, and no price figure
@@ -184,7 +185,7 @@
         your first payment is taken from 1 January 2027. The offer runs to
         the end of 31 December 2026.</p>
       </div>
-      <p class="hint" id="foundationLine" role="status" aria-live="polite">Foundation has 100 places. Foundation closes at the end of 31 December 2026, or sooner if all 100 places are taken. Foundation members keep the price they subscribe at. <a href="foundation.html">How Foundation works</a>.</p>
+      <p class="hint" id="foundationLine" role="status" aria-live="polite">Foundation has 100 places and stays open until all 100 are taken. Foundation members keep the price they subscribe at. <a href="foundation.html">How Foundation works</a>.</p>
     </div>
 
     <div class="plan-options">
@@ -264,7 +265,7 @@
 <script src="identity/entitlements.js"></script>
 <script src="identity/identity-ui.js"></script>
 <script src="config.js"></script>
-<script src="identity-bridge.js?v=148"></script>
+<script src="identity-bridge.js?v=156"></script>
 <script src="supabase.js"></script>
 <script src="billing.js?v=146"></script>
 <script>
@@ -280,7 +281,6 @@
      One request, to the one function the public may call. It sends
      nothing about the visitor and never a session. Anything but a
      well-formed answer is null, and null never shows a number. */
-  var FOUNDATION_CLOSES = Date.UTC(2027, 0, 1, 12, 0); // end of 31 Dec 2026 at UTC-12
   function readFoundation(waitMs) {
     var cfg = (window.CT && window.CT.config) || {};
     if (!cfg.isConfigured || !window.fetch) return Promise.resolve(null);
@@ -306,13 +306,13 @@
       .catch(function () { return null; })
       .then(function (s) { if (timer) clearTimeout(timer); return s; });
   }
-  /* 'open' | 'full' | 'closed' | 'unknown'. Zero left is never 'open',
-     and nothing is 'open' once this device's clock is past the closing
-     instant, whatever the server said. The clock can only close. */
-  function foundationState(s, now) {
-    if (!s) return now >= FOUNDATION_CLOSES ? 'closed' : 'unknown';
+  /* 'open' | 'full' | 'closed' | 'unknown'. Zero left is never 'open'.
+     Foundation has no closing date (Mal, 27 Dec 2026): places run out,
+     time does not, so no clock is read here. */
+  function foundationState(s) {
+    if (!s) return 'unknown';
     if (s.left === 0) return 'full';
-    if (!s.open || now >= FOUNDATION_CLOSES) return 'closed';
+    if (!s.open) return 'closed';
     return 'open';
   }
   /* foundation-status:end */
@@ -335,31 +335,31 @@
 
   /* The dated half of the panel (the offer's name, hook and condition)
      comes down once this device's clock is past the end of 31 December
-     2026 in the last time zone. The offer and Foundation close on the same
-     instant, so FOUNDATION_CLOSES serves for both. Like the Foundation
-     line, the clock can only close it. A full Foundation does not: the
+     2026 in the last time zone. Foundation has no closing
+     date, so the Foundation line stays. A full Foundation does not: the
      first-payment rule has nothing to do with Foundation's places, and
      it carries on after the offer, as 30 days yearly and 21 monthly. */
+  var OFFER_CLOSES = Date.UTC(2027, 0, 1, 12, 0); // end of 31 Dec 2026 at UTC-12
   function renderOfferDates() {
     var dates = $('offerDates');
-    if (dates) dates.hidden = Date.now() >= FOUNDATION_CLOSES;
+    if (dates) dates.hidden = Date.now() >= OFFER_CLOSES;
     // The owner's sentence in the small print names the offer too.
     var sentence = $('offerSentence');
-    if (sentence) sentence.hidden = Date.now() >= FOUNDATION_CLOSES;
+    if (sentence) sentence.hidden = Date.now() >= OFFER_CLOSES;
   }
 
   function renderFoundation(s) {
-    var state = foundationState(s, Date.now());
+    var state = foundationState(s);
     foundationShown = state;
     renderOfferDates();
     if (state === 'open') {
-      setFoundationLine('Foundation: ' + s.left + ' of 100 places left. Subscribe by the end of 31 December 2026 while a place is left and you keep the price you subscribe at. Your place is confirmed when your subscription is recorded.');
+      setFoundationLine('Foundation: ' + s.left + ' of 100 places left. Subscribe while a place is left and you keep the price you subscribe at. Your place is confirmed when your subscription is recorded.');
     } else if (state === 'full') {
       setFoundationLine('Foundation is full. All 100 places have been taken. You can still subscribe at the same price, without the price lock.');
     } else if (state === 'closed') {
-      setFoundationLine('Foundation ran to the end of 31 December 2026 and is now closed.');
+      setFoundationLine('Foundation is closed.');
     } else {
-      setFoundationLine('Foundation has 100 places. Foundation closes at the end of 31 December 2026, or sooner if all 100 places are taken. We could not check how many places are left just now.');
+      setFoundationLine('Foundation has 100 places and stays open until all 100 are taken. We could not check how many places are left just now.');
     }
     return state;
   }

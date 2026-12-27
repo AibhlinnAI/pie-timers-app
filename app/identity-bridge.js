@@ -202,7 +202,7 @@
   }
 
   var TRIAL_DAYS = 14;
-  /* The same instant as FOUNDATION_CLOSES on pricing.html: the end of
+  /* The same instant as OFFER_CLOSES on pricing.html: the end of
      31 December 2026 anywhere on Earth. If the offer's date moves, move
      this one too (CLAUDE.md lists the others). */
   var OFFER_CLOSES = Date.UTC(2027, 0, 1, 12, 0);

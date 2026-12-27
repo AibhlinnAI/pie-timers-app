@@ -93,12 +93,15 @@ const ENV = {
 };
 
 const at = (iso) => Date.parse(iso);
-/* Foundation, and the Black Friday Launch Offer as a whole, run from the
+/* The Black Friday Launch Offer runs from the
    start of 22 Nov 2026 in Adelaide to the end of 31 Dec 2026 in the
    last time zone on Earth (UTC-12), noon UTC on 1 Jan 2027: the same
    instant as the first payment. (The close was first the end of 5 Dec,
    then the end of 31 Dec in Adelaide; the owner moved it both times on
-   22 Nov 2026, the second time so the pages need no "(Adelaide time)".) */
+   22 Nov 2026, the second time so the pages need no "(Adelaide time)".)
+   CLOSES is the offer's close only. Foundation opens on OPENS and has
+   had no closing date since 27 Dec 2026 (Mal): places run out, time
+   does not. */
 const CLOSES = at('2027-01-01T12:00:00Z');
 /* The close before that one, Adelaide midnight. Nothing may still use it. */
 const ADELAIDE_CLOSE = at('2027-01-01T00:00:00+10:30');
@@ -3503,34 +3506,33 @@ const stamps = (text) => [...text.matchAll(/timestamptz '([^']+)'/g)].map((m) =>
 {
   const inClaim = stamps(CLAIM_BODY);
   const inStatus = stamps(STATUS_BODY);
-  check('S7 the claim function opens and closes on the settled instants',
-    inClaim.length === 2 && inClaim.includes(OPENS) && inClaim.includes(CLOSES), inClaim);
-  check('S7 the status function uses the same two', inStatus.length === 2 && inStatus.includes(OPENS) && inStatus.includes(CLOSES), inStatus);
-  check('S7 the claim is open from its first instant and shut at its last',
-    /p_subscribed_at < c_opens or p_subscribed_at >= c_closes/.test(CLAIM_BODY));
+  check('S7 the claim function holds the opening instant and no other', same(inClaim, [OPENS]), inClaim);
+  check('S7 the status function holds the same one and no other', same(inStatus, [OPENS]), inStatus);
+  check('S7 the claim is open from its first instant, with no last one',
+    /if p_subscribed_at < c_opens then/.test(CLAIM_BODY) && !/c_closes/.test(SQL_RAW));
+  check('S7 the status is open from that instant while a place is left, whatever the date',
+    squash(STATUS_BODY).includes("'open', now() >= timestamptz '2026-11-22 00:00:00+10:30' and taken.n < 100 )"));
 
-  /* Foundation closes at the end of 31 December 2026 in the last time
+  /* The launch offer closes at the end of 31 December 2026 in the last time
      zone, the instant 2027-01-01T12:00Z, written out here so it is not
      only compared with this file's own constant. */
   check('S7 the closing instant is 2027-01-01T12:00Z, 22.5 hours after Adelaide midnight',
     CLOSES === Date.UTC(2027, 0, 1, 12, 0) && CLOSES - ADELAIDE_CLOSE === 22.5 * 3600000 && CLOSES - OPENS === 40 * 86400000 + 22.5 * 3600000);
-  check('S7 the claim function is written with that instant',
-    CLAIM_BODY.includes("c_closes constant timestamptz := timestamptz '2027-01-01 12:00:00+00:00';"));
-  check('S7 ...and so is the status function', STATUS_BODY.includes("now() <  timestamptz '2027-01-01 12:00:00+00:00'"));
+  check('S7 the offer\'s close is nowhere in the SQL file as an instant', !/2027-01-01/.test(SQL_RAW) && !stamps(SQL_RAW).includes(CLOSES));
   check('S7 the Adelaide-midnight close is nowhere in the SQL file',
     !stamps(SQL_RAW).includes(ADELAIDE_CLOSE) && !/2027-01-01 00:00:00\+10:30/.test(SQL_RAW));
   check('S7 the old close, the end of 5 December, is nowhere in the SQL file as a date',
     !/2026-12-0[56]/.test(SQL_RAW) && !stamps(SQL_RAW).includes(OLD_CLOSE), stamps(SQL_RAW).map((t) => new Date(t).toISOString()));
   const everyStamp = stamps(SQL_RAW);
-  check('S7 every instant in the file, comments and queries included, is the opening or the closing one',
-    everyStamp.length >= 6 && everyStamp.every((t) => t === OPENS || t === CLOSES), everyStamp.map((t) => new Date(t).toISOString()));
-  /* The closing instant lives only in the two function bodies, both
-     "create or replace" (S6), so running the file again is what moves a
-     database that still has the old close. Nothing stores it. */
+  check('S7 every instant in the file, comments and queries included, is the opening one',
+    everyStamp.length >= 3 && everyStamp.every((t) => t === OPENS), everyStamp.map((t) => new Date(t).toISOString()));
+  /* The opening instant lives only in the two function bodies, both
+     "create or replace" (S6), so running the file again is what opens a
+     database that still has a closing date. Nothing stores it. */
   const beforeFunctions = SQL.slice(0, SQL.indexOf('create or replace function'));
   check('S7 no instant is stored: outside the two function bodies the file writes no date',
     beforeFunctions.includes('create table if not exists public.foundation_claims') && !/timestamptz '/.test(beforeFunctions) &&
-    stamps(SQL).length === 4 && stamps(CLAIM_BODY).length + stamps(STATUS_BODY).length === 4, stamps(SQL).length);
+    stamps(SQL).length === 2 && stamps(CLAIM_BODY).length + stamps(STATUS_BODY).length === 2, stamps(SQL).length);
 
   /* paddle-webhook holds no closing date of its own any more. The
      first payment has no cut-off, and the Foundation window is judged
@@ -3578,12 +3580,12 @@ const stamps = (text) => [...text.matchAll(/timestamptz '([^']+)'/g)].map((m) =>
   check('S9 the rehearsal ends by raising, which undoes it',
     /raise exception 'REHEARSAL FINISHED\. Nothing was saved\. %', v_out;\s*end \$\$;\s*$/.test(rehearsal));
   check('S9 ...and is one block with no commit', (rehearsal.match(/^do \$\$/gm) || []).length === 1 && !/\bcommit\b/i.test(rehearsal));
-  // ...and it rehearses the close that is now in force.
-  check('S9 the rehearsal refuses a subscription at the closing instant, 2027-01-01T12:00Z',
-    /'rehearsal_late', timestamptz '2027-01-01 12:00:00\+00:00'/.test(rehearsal));
-  check('S9 ...gives the last place one second before it, at the end of 31 December 2026 in the last time zone',
-    (rehearsal.match(/'rehearsal_a', timestamptz '2027-01-01 11:59:59\+00:00'/g) || []).length === 2 &&
-    at('2027-01-01T11:59:59Z') === CLOSES - 1000 && at('2027-01-01T11:59:59Z') > ADELAIDE_CLOSE);
+  // ...and it rehearses the rule now in force: no closing date.
+  check('S9 the rehearsal fails a database whose functions still hold the old close',
+    /p\.proname in \('claim_foundation_place', 'foundation_status'\)\s+and p\.prosrc like '%2027-01-01%'\)\s+then 'PASS' else 'FAIL' end/.test(rehearsal));
+  check('S9 ...and gives the last place to a purchase years after the launch offer closed',
+    (rehearsal.match(/'rehearsal_a', timestamptz '2031-07-01 12:00:00\+00:00'/g) || []).length === 2 &&
+    at('2031-07-01T12:00:00Z') > CLOSES);
   check('S9 ...and has no trace of the old close', !/2026-12-0[56]/.test(rehearsal));
 }
 
@@ -3676,13 +3678,14 @@ const AFTER = CLOSES + 1000;
     const r = await stateFor(answer, BEFORE);
     check('P2 ' + name + ' is unknown, with no number', r.state === 'unknown' && r.s === null, r.s);
     const late = await stateFor(answer, AFTER);
-    check('P3 ' + name + ', after the closing instant, is closed', late.state === 'closed' && late.s === null, late.s);
+    check('P3 ' + name + ', after the launch offer closes, is still unknown', late.state === 'unknown' && late.s === null, late.s);
   }
 
-  check('P3 an "open" answer after the closing instant is closed', (await stateFor(json({ open: true, places_left: 63 }), AFTER)).state === 'closed');
-  check('P3 ...and at the closing instant itself', (await stateFor(json({ open: true, places_left: 63 }), CLOSES)).state === 'closed');
-  check('P3 one millisecond before, it is still open', (await stateFor(json({ open: true, places_left: 63 }), CLOSES - 1)).state === 'open');
-  check('P3 zero left after the closing instant is still full', (await stateFor(json({ open: true, places_left: 0 }), AFTER)).state === 'full');
+  check('P3 an "open" answer after the launch offer closes is open', (await stateFor(json({ open: true, places_left: 63 }), AFTER)).state === 'open');
+  check('P3 ...at the closing instant itself', (await stateFor(json({ open: true, places_left: 63 }), CLOSES)).state === 'open');
+  check('P3 ...and years later', (await stateFor(json({ open: true, places_left: 63 }), at('2031-07-01T12:00:00Z'))).state === 'open');
+  check('P3 the block reads no clock and holds no date', !/Date\b|CLOSES/.test(BLOCK.replace(/\/\*[\s\S]*?\*\//g, '')));
+  check('P3 zero left after the launch offer closes is full', (await stateFor(json({ open: true, places_left: 0 }), AFTER)).state === 'full');
 }
 
 {
@@ -3703,24 +3706,21 @@ const AFTER = CLOSES + 1000;
 }
 
 {
-  const { ctx } = sandbox(json(null));
-  check('P6 OFFER_CLOSES for the header button (identity-bridge.js) is written as the same instant as FOUNDATION_CLOSES',
+  check('P6 OFFER_CLOSES for the header button (identity-bridge.js) is the end of 31 December 2026 in the last time zone',
     (fs.readFileSync(path.join(ROOT, 'app', 'identity-bridge.js'), 'utf8')
       .match(/var OFFER_CLOSES = Date\.UTC\(([^)]*)\);/g) || []).join('|') === 'var OFFER_CLOSES = Date.UTC(2027, 0, 1, 12, 0);');
-  check('P6 FOUNDATION_CLOSES is the end of 31 December 2026 in the last time zone, 2027-01-01T12:00Z',
-    ctx.FOUNDATION_CLOSES === CLOSES && ctx.FOUNDATION_CLOSES === at('2027-01-01T12:00:00Z'), ctx.FOUNDATION_CLOSES);
+  check('P6 pricing.html writes the offer\'s close once, as that same instant',
+    (PRICING.match(/var OFFER_CLOSES = Date\.UTC\(([^)]*)\);/g) || []).join('|') === 'var OFFER_CLOSES = Date.UTC(2027, 0, 1, 12, 0);' &&
+    Date.UTC(2027, 0, 1, 12, 0) === CLOSES);
   for (const [name, html] of Object.entries(PAGES)) {
-    const written = (html.match(/var FOUNDATION_CLOSES = Date\.UTC\(([^)]*)\);/g) || []);
-    check('P6 ' + name + ' writes that instant once, as Date.UTC(2027, 0, 1, 12, 0)',
-      written.length === 1 && written[0] === 'var FOUNDATION_CLOSES = Date.UTC(2027, 0, 1, 12, 0);' &&
-      Date.UTC(2027, 0, 1, 12, 0) === CLOSES, written);
+    check('P6 ' + name + ' has no closing date for Foundation', !html.includes('FOUNDATION_CLOSES'));
     check('P6 ' + name + ' has no script date on the Adelaide-midnight close',
       !/Date\.UTC\(2026, 11, 31, 13, 30\)/.test(html) && Date.UTC(2026, 11, 31, 13, 30) === ADELAIDE_CLOSE);
     check('P6 ' + name + ' has no script date on the old close, 6 Dec 2026 00:00 +10:30',
       !/Date\.UTC\(2026, 11, 5, 13, 30\)/.test(html) && Date.UTC(2026, 11, 5, 13, 30) === OLD_CLOSE);
   }
   check('P6 the offer panel on pricing.html comes down on the same instant',
-    /function renderOfferDates\(\) \{\s*var dates = \$\('offerDates'\);\s*if \(dates\) dates\.hidden = Date\.now\(\) >= FOUNDATION_CLOSES;\s*\/\/[^\n]*\n\s*var sentence = \$\('offerSentence'\);\s*if \(sentence\) sentence\.hidden = Date\.now\(\) >= FOUNDATION_CLOSES;\s*\}/.test(PRICING));
+    /function renderOfferDates\(\) \{\s*var dates = \$\('offerDates'\);\s*if \(dates\) dates\.hidden = Date\.now\(\) >= OFFER_CLOSES;\s*\/\/[^\n]*\n\s*var sentence = \$\('offerSentence'\);\s*if \(sentence\) sentence\.hidden = Date\.now\(\) >= OFFER_CLOSES;\s*\}/.test(PRICING));
 }
 
 {
@@ -3782,7 +3782,7 @@ for (const [name, html] of Object.entries(PAGES)) {
   check('P7 ' + name + ': nothing is fetched before the Play check', iGuard >= 0 && !/fetch\(/.test(uncommented(carrier.slice(0, iGuard))));
 
   check('P9 ' + name + ' can say Foundation is full', html.includes('Foundation is full.'));
-  check('P9 ' + name + ' can say Foundation is now closed', html.includes('Foundation ran to the end of 31 December 2026 and is now closed.'));
+  check('P9 ' + name + ' can say Foundation is closed', html.includes('Foundation is closed.'));
   check('P9 ' + name + ' never builds markup from a string', !html.includes('innerHTML') && !html.includes('insertAdjacentHTML') && !html.includes('document.write'));
   check('P9 ' + name + ': no dash punctuation in what the script says', carrier !== '' && !/[–—]/.test(uncommented(carrier)));
 
@@ -3900,7 +3900,8 @@ const AFTER_TRIAL = 'If you subscribe after your trial has ended, you pay on the
    and nothing replaces it. None of its three sentences may come back,
    in the text or in anything a script writes. */
 const REJECTED = /Checkout may show|We move it to the right one|write to us before paying/i;
-const FOUNDATION_CLOSING = 'Foundation closes at the end of 31 December 2026, or sooner if all 100 places are taken.';
+/* No closing date (Mal, 27 Dec 2026). */
+const FOUNDATION_CLOSING = { 'pricing.html': 'Foundation has 100 places and stays open until all 100 are taken.', 'foundation.html': 'Foundation stays open until all 100 places are taken.' };
 for (const [name, html] of Object.entries(PAGES)) {
   const text = reading(html);
   check('P19 ' + name + ' states the free-time rule', text.includes(FREE_TIME), text.match(/Every new account.{0,300}/));
@@ -3910,11 +3911,13 @@ for (const [name, html] of Object.entries(PAGES)) {
   check('P19 ' + name + ': nothing has taken its place: no page says a date is moved, corrected or may look wrong',
     !/first-payment date|date (is|will be) (moved|corrected|changed|adjusted)|looks wrong|shortly after you subscribe/i.test(text), text.match(/.{0,60}(first-payment date|looks wrong|shortly after you subscribe).{0,60}/i));
   check('P19 ' + name + ': the old "a different first-payment date" wording is gone', !/a different first-payment date|We set it to the right one/i.test(text));
-  check('P19 ' + name + ' says when Foundation closes', text.includes(FOUNDATION_CLOSING));
+  check('P19 ' + name + ' says how long Foundation stays open', text.includes(FOUNDATION_CLOSING[name]));
+  check('P19 ' + name + ': no sentence gives Foundation a closing date',
+    !text.split(/(?<=[.;])\s/).some((t) => /Foundation|first 100/.test(t) && /31 December/.test(t)));
   check('P19 ' + name + ': the old rule is gone', !/30 days after (you|the day you) (made|signed)|whichever plan you pick|Premium stays free until 31 December/i.test(text));
   const carrier = scripts(html).find((js) => js.includes('foundation-status:begin')) || '';
-  check('P19 ' + name + ': what the script says about the close is the end of 31 December 2026',
-    uncommented(carrier).includes('Foundation ran to the end of 31 December 2026 and is now closed.'));
+  check('P19 ' + name + ': what the script says about a close names no date',
+    uncommented(carrier).includes('Foundation is closed.') && !/31 December/.test(uncommented(carrier)));
 }
 check('P19 pricing.html: what happens after the trial is followed directly by "The trial needs no card"',
   reading(PRICING).includes(AFTER_TRIAL + ' The trial needs no card, and nothing is charged until you choose a plan above. If you made your account before 22 November 2026,'));
@@ -3923,12 +3926,12 @@ check('P19 foundation.html: the section about the first payment ends on the olde
 check('P19 app/README.md does not carry the rejected wording either, and says checkout shows the day itself',
   !REJECTED.test(squash(read('app/README.md'))) && !/moved to the right one/i.test(squash(read('app/README.md'))) &&
   squash(read('app/README.md')).includes('Checkout is given the right number of free days for the account (`create-checkout`), so it shows the first-payment day itself'));
-check('P19 pricing.html: the line it writes when the count cannot be read says the same close',
-  PRICING.includes("setFoundationLine('Foundation has 100 places. " + FOUNDATION_CLOSING + ' We could not check how many places are left just now.\');'));
-check('P19 pricing.html: the open line asks for a subscription by the end of 31 December 2026',
-  PRICING.includes("' of 100 places left. Subscribe by the end of 31 December 2026 while a place is left and you keep the price you subscribe at."));
-check('P19 foundation.html: who can join is the first 100 subscribers before the end of 31 December 2026',
-  reading(FOUNDATION).includes("AibhlínnAI's first 100 subscribers before the end of 31 December 2026."));
+check('P19 pricing.html: the line it writes when the count cannot be read says the same rule',
+  PRICING.includes("setFoundationLine('" + FOUNDATION_CLOSING['pricing.html'] + ' We could not check how many places are left just now.\');'));
+check('P19 pricing.html: the open line asks for a subscription while a place is left, with no date',
+  PRICING.includes("' of 100 places left. Subscribe while a place is left and you keep the price you subscribe at."));
+check('P19 foundation.html: who can join is the first 100 subscribers, with no date',
+  reading(FOUNDATION).includes("AibhlínnAI's first 100 subscribers. A place is given"));
 check('P19 foundation.html: the card says how long the offer runs',
   /<p class="launch-caption" id="launchCaption">The offer runs to the end of 31 December 2026\.<\/p>/.test(FOUNDATION));
 check('P19 pricing.html: the panel says how long the offer runs',
@@ -4045,7 +4048,7 @@ for (const [name, html] of Object.entries(OFFER_PAGES)) {
 }
 {
   /* pricing.html: the offer's name, hook and condition are all inside
-     #offerDates, which renderOfferDates() hides at FOUNDATION_CLOSES (P6). */
+     #offerDates, which renderOfferDates() hides at OFFER_CLOSES (P6). */
   const panel = PRICING.match(/<div class="offer-dates" id="offerDates">[\s\S]*?<\/div>/);
   const without = panel ? reading(PRICING.replace(panel[0], ' ').replace(/<span id="offerSentence">[\s\S]*?<\/span>/, ' ')) : '';
   check('P21 pricing.html: the owner\'s sentence sits in #offerSentence, which the same script hides at the close',
