@@ -563,3 +563,17 @@ Follow the `mal-collaboration-style` skill: headings with emoji for each
 topic, a `---` rule between them, reasoning in dot points, all questions
 gathered at the end, one question at a time. Manual tasks as numbered steps
 with tick boxes and both a ✅ and an ❌ branch.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as local markdown files under `.scratch/`, which is gitignored: this repo is public, so nothing is published to GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, made only when a term or decision is settled. Both are public, so product terms only. See `docs/agents/domain.md`.

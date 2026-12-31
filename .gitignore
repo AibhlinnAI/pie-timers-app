@@ -94,3 +94,9 @@ Pie Timers - Google Play package.zip
 *Google Play package*.zip
 *.aab
 *.apk
+
+# ── Local issue tracker ───────────────────────────────────────────
+# Specs and tickets written by the engineering skills (see
+# docs/agents/issue-tracker.md). Working notes, not product
+# documentation, and this repo is public.
+.scratch/
